@@ -8,6 +8,7 @@ import MainSettingTab from "./view/setting/MainSettingTab";
 import ViewController from "./core/ViewController";
 import NoteStatisticController from "./core/NoteStatisticController";
 import {CalendarViewController} from "./core/CalendarViewController";
+import {ApiDataController} from "./core/ApiDataController";
 import {NoteType} from "./base/enum";
 
 
@@ -19,6 +20,7 @@ export default class DustCalendarPlugin extends Plugin {
     public readonly templateController: TemplateController;
     public readonly noteStatisticController: NoteStatisticController;
     public readonly calendarViewController: CalendarViewController;
+    public readonly apiDataController: ApiDataController;
     public readonly viewController: ViewController;
     public readonly mainSettingTab: MainSettingTab;
 
@@ -29,6 +31,7 @@ export default class DustCalendarPlugin extends Plugin {
         this.templateController = new TemplateController(this);
         this.noteStatisticController = new NoteStatisticController(this);
         this.calendarViewController = new CalendarViewController(this);
+        this.apiDataController = new ApiDataController(this);
         this.viewController = new ViewController(this);
         this.mainSettingTab = new MainSettingTab(this);
     }

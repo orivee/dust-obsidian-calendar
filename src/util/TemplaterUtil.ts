@@ -18,8 +18,8 @@ export default class TemplaterUtil extends TemplateUtil {
         return new Path((this.plugin.app as any).plugins.plugins["templater-obsidian"].settings.templates_folder);
     }
 
-    public insertTemplateImpl(templateFile: TAbstractFile) {
+    public async insertTemplateImpl(templateFile: TAbstractFile): Promise<void> {
         let templatesPlugin = (this.plugin.app as any).plugins.plugins["templater-obsidian"]
-        templatesPlugin.templater.append_template_to_active_file(templateFile);
+        await templatesPlugin.templater.append_template_to_active_file(templateFile);
     }
 }

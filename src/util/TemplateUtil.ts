@@ -32,7 +32,7 @@ export default class TemplateUtil {
      * 向指定的文件中插入模板
      * @param templateFile
      */
-    public insertTemplateImpl(templateFile: TAbstractFile) {
+    public async insertTemplateImpl(templateFile: TAbstractFile): Promise<void> {
 
     }
 

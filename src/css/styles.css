@@ -85,7 +85,6 @@
 
 .calendar-header-content-year, .calendar-header-content-month {
     border-radius: 4px;
-    width: 4em;
 }
 
 .calendar-header-content-quarter {
@@ -106,9 +105,11 @@
 }
 
 .calendar-view-row, .month-view-header {
-    display: flex;
-    justify-content: space-around;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: 30px repeat(7, 1fr);
+    column-gap: 4px;
+    align-items: start;
+    justify-items: stretch;
 }
 
 .calendar-view-item, .month-view-header-item, .month-view-week-index-item, .month-view-day-item, .year-view-month-item, .year-view-quarter-item {
@@ -139,12 +140,111 @@
     opacity: 0.2;
 }
 
+/* 日格：整行横排布局——数字一行、信息按上/中/下三带横排。
+   信息始终横向排列（不竖着堆叠把日历拉长）；某带无内容则整体收缩。 */
+.month-view-day-item {
+    position: relative;
+    min-height: 26px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* 调休·半透明底色：背景由 MonthView 按 tintOpacity 计算内联注入；这里只保留圆角 */
+.dc-tx-tint {
+    border-radius: 4px;
+}
+
+/* 调休·角旗：右上角小标签 */
+.dc-tx-flag {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    padding: 0 4px;
+    font-size: 9px;
+    line-height: 14px;
+    border-radius: 3px;
+    color: var(--tx-color, var(--text-error));
+    background: color-mix(in srgb, var(--tx-color, var(--text-error)) 14%, transparent);
+}
+
 .month-view-work {
     color: var(--text-error);
 }
 
 .month-view-rest {
     color: var(--text-success);
+}
+
+/* ── 日格：日期数字（居中，主视觉） ── */
+.dc-day-num {
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    z-index: 1;
+}
+
+/* ── 日格：信息按锚点横排成「带」（上/中/下三带），同带信息横向排列 ── */
+.dc-day-band {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    column-gap: 3px;
+    row-gap: 1px;
+}
+.dc-band-top, .dc-band-bot {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: start;
+    column-gap: 3px;
+    row-gap: 1px;
+}
+/* 中列锚点固定到正中间：即使只有它一个被填充也保持居中 */
+.dc-band-top .dc-day-zone-tc, .dc-band-bot .dc-day-zone-bc {
+    grid-column: 2;
+    justify-content: center;
+}
+.dc-band-top .dc-day-zone-tr, .dc-band-bot .dc-day-zone-br {
+    grid-column: 3;
+    justify-content: flex-end;
+}
+.dc-band-mid { justify-content: flex-start; }
+.dc-band-bot { padding-bottom: 7px; }
+
+/* 带内的每个锚点：左/中/右 对齐 */
+.dc-day-zone {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 3px;
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+    min-width: 0;
+    max-width: 100%;
+}
+.dc-day-zone-tc, .dc-day-zone-c, .dc-day-zone-bc { margin: 0 auto; }
+.dc-day-zone-tr, .dc-day-zone-rc, .dc-day-zone-br { margin-left: auto; }
+.dc-zone-item {
+    color: var(--text-muted);
+}
+.dc-zone-item.dc-zone-special {
+    color: var(--text-error);
+    font-weight: 600;
+}
+
+/* 日格内统计点固定在底部居中，避免被锚点信息遮挡 */
+.month-view-day-item .statistic-label {
+    position: absolute;
+    bottom: 1px;
+    left: 50%;
+    transform: translateX(-50%);
 }
 
 .statistic-label {
@@ -180,4 +280,1055 @@
     line-height: 1.5em;
     text-align: center;
     border-radius: 50%;
+}
+
+/* ============================================================ */
+/*  头部万年历信息                                                */
+/* ============================================================ */
+
+.dc-header-almanac {
+    display: inline-flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    margin-left: 6px;
+    font-weight: 600;
+    color: var(--text-accent);
+    vertical-align: baseline;
+}
+
+.dc-header-almanac-item {
+    color: var(--text-accent);
+}
+
+.dc-header-almanac-sep {
+    color: var(--text-muted);
+    margin: 0 2px;
+    white-space: pre;
+    user-select: none;
+}
+
+.calendar-header-content-year {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px;
+    max-width: 100%;
+}
+
+.calendar-header-content-month {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px;
+    max-width: 100%;
+}
+
+/* ============================================================ */
+/*  日格多字段 footer 布局                                        */
+/* ============================================================ */
+
+.dc-day-footer-wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    line-height: 1.3;
+    margin-top: 1px;
+    overflow: hidden;
+}
+
+.dc-day-footer-up {
+    width: 100%;
+    text-align: center;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.dc-day-footer-left {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.dc-day-footer-down {
+    width: 100%;
+    text-align: center;
+    overflow: hidden;
+    line-height: 1.25;
+}
+
+/* 日格天气信息 */
+.dc-day-weather {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 10px;
+    line-height: 1.2;
+    color: var(--text-muted);
+    margin-top: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.dc-day-weather-icon {
+    font-size: 12px;
+    line-height: 1;
+}
+
+/* 单色线条：将彩色 emoji 图标去色，呈现为单色符号 */
+.dc-day-weather-mono .dc-day-weather-icon {
+    filter: grayscale(100%);
+}
+
+.dc-day-weather-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 农历「农」字标记 */
+.dc-almanac-nong {
+    font-size: 6px;
+    color: var(--text-muted);
+    vertical-align: super;
+    margin-left: 1px;
+    opacity: 0.8;
+    border: 1px solid var(--text-muted);
+    border-radius: 2px;
+    padding: 0 1px;
+    line-height: 1;
+}
+
+/* ============================================================ */
+/*  设置面板：分割线 & 底部说明                                     */
+/* ============================================================ */
+
+.dc-setting-divider {
+    height: 1px;
+    background: var(--background-modifier-border);
+    margin: 12px 0;
+}
+
+.dc-setting-note {
+    font-size: 11px;
+    color: var(--text-muted);
+    padding: 8px 0;
+    line-height: 1.6;
+    border-top: 1px dashed var(--background-modifier-border);
+    margin-top: 8px;
+}
+
+/* ============================================================ */
+/*  万年历管理 Modal                                               */
+/* ============================================================ */
+
+.dc-almanac-modal .modal {
+    max-width: 620px;
+    max-height: 85vh;
+}
+
+.dc-almanac-modal .modal-content {
+    padding: 0;
+    overflow-y: auto;
+}
+
+.dc-almanac-manager {
+    padding: 0;
+}
+
+.dc-am-tip {
+    font-size: 11px;
+    color: var(--text-muted);
+    padding: 10px 18px 4px;
+    line-height: 1.6;
+}
+
+.dc-am-tip b {
+    color: var(--text-normal);
+}
+
+/* 字段列表 */
+.dc-am-list {
+    padding: 6px 0;
+}
+
+.dc-am-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-top: 1px solid var(--background-modifier-border);
+    cursor: default;
+    transition: background 0.12s;
+}
+
+.dc-am-row:hover {
+    background: var(--background-modifier-hover);
+}
+
+.dc-am-row[draggable="true"] {
+    cursor: grab;
+}
+
+.dc-am-row[draggable="true"]:active {
+    cursor: grabbing;
+    opacity: 0.4;
+}
+
+.dc-am-handle {
+    cursor: grab;
+    color: var(--text-muted);
+    font-size: 14px;
+    user-select: none;
+    flex-shrink: 0;
+}
+
+.dc-am-name {
+    font-size: 13px;
+    color: var(--text-normal);
+    flex: 1;
+    min-width: 50px;
+}
+
+.dc-am-level, .dc-am-pos {
+    font-size: 11px;
+    background: var(--background-modifier-form-field);
+    color: var(--text-normal);
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 4px;
+    padding: 3px 6px;
+    flex-shrink: 0;
+}
+
+.dc-am-fs {
+    width: 42px;
+    font-size: 11px;
+    background: var(--background-modifier-form-field);
+    color: var(--text-normal);
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 4px;
+    padding: 3px 4px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.dc-am-br {
+    font-size: 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 2px 7px;
+    border-radius: 5px;
+    border: 1px solid var(--background-modifier-border);
+    user-select: none;
+    line-height: 1;
+    flex-shrink: 0;
+    transition: all 0.15s;
+}
+
+.dc-am-br.on {
+    color: var(--text-success);
+    border-color: var(--text-success);
+    background: rgba(78, 201, 176, 0.1);
+}
+
+/* 启用开关（复用 toggle 样式） */
+.dc-am-tg {
+    width: 36px;
+    height: 20px;
+    border-radius: 10px;
+    background: var(--background-modifier-border);
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+    flex-shrink: 0;
+}
+
+.dc-am-tg.on {
+    background: var(--interactive-accent);
+}
+
+.dc-am-tg::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: white;
+    transition: left 0.2s;
+}
+
+.dc-am-tg.on::after {
+    left: 18px;
+}
+
+/* 连接符输入 */
+.dc-am-sep-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    border-top: 1px solid var(--background-modifier-border);
+}
+
+.dc-am-sep-label {
+    font-size: 13px;
+    color: var(--text-normal);
+    white-space: nowrap;
+}
+
+.dc-am-sep-input {
+    width: 60px;
+    text-align: center;
+    font-size: 12px;
+    background: var(--background-modifier-form-field);
+    color: var(--text-normal);
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+
+.dc-am-sep-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    padding: 0 18px 10px;
+}
+
+/* 操作按钮 */
+.dc-am-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--background-modifier-border);
+}
+
+.dc-btn-primary {
+    font-size: 12px;
+    padding: 5px 16px;
+    border: 1px solid var(--interactive-accent);
+    border-radius: 4px;
+    background: var(--interactive-accent);
+    color: var(--text-on-accent);
+    cursor: pointer;
+    transition: filter 0.15s;
+}
+
+.dc-btn-primary:hover {
+    filter: brightness(1.1);
+}
+
+.dc-btn-ghost {
+    font-size: 12px;
+    padding: 5px 16px;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.dc-btn-ghost:hover {
+    background: var(--background-modifier-hover);
+}
+
+/* ============================================================ */
+/*  万年历预览（Modal 内）                                         */
+/* ============================================================ */
+
+.dc-live-preview {
+    margin: 10px 18px 8px;
+    padding: 12px;
+    background: var(--background-primary);
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 8px;
+}
+
+.dc-lp-title {
+    font-size: 11px;
+    color: var(--text-accent);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dc-lp-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--text-success);
+    box-shadow: 0 0 6px var(--text-success);
+}
+
+.dc-cal-mock {
+    background: var(--background-secondary);
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 6px;
+}
+
+.dc-cal-head {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--background-modifier-border);
+    background: var(--background-secondary-alt);
+}
+
+.dc-cal-year, .dc-cal-month {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.dc-ch-main {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-normal);
+}
+
+.dc-ch-side {
+    font-size: 11px;
+    color: var(--text-muted);
+    display: inline-flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    line-height: 1.4;
+}
+
+.dc-cal-grid .dc-wk {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background: var(--background-secondary-alt);
+    border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.dc-cal-grid .dc-wk span {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 4px 0;
+}
+
+.dc-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
+/* 预览日格（九宫格布局） */
+.dc-dcell {
+    min-height: 60px;
+    border-right: 1px solid var(--background-modifier-border);
+    border-bottom: 1px solid var(--background-modifier-border);
+    padding: 2px;
+    font-size: 8px;
+    color: var(--text-muted);
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1fr;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+        "tc tc tr"
+        "ml mc mr"
+        "bc bc bc";
+    align-items: center;
+}
+
+.dc-dcell:nth-child(7n) {
+    border-right: none;
+}
+
+.dc-dcell .dc-d-up {
+    grid-area: tc;
+    text-align: center;
+    line-height: 1.2;
+    overflow: hidden;
+}
+
+.dc-dcell .dc-d-down {
+    grid-area: bc;
+    text-align: center;
+    line-height: 1.25;
+    overflow: hidden;
+}
+
+.dc-dcell .dc-d-left {
+    grid-area: ml;
+    text-align: left;
+    line-height: 1.2;
+    padding-right: 2px;
+    overflow: hidden;
+}
+
+.dc-dcell .dc-d-num {
+    grid-area: mc;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-normal);
+    text-align: center;
+    line-height: 1;
+}
+
+.dc-dcell .dc-d-weather {
+    grid-area: tr;
+    font-size: 12px;
+    text-align: right;
+    line-height: 1;
+}
+
+.dc-dcell .dc-d-shift {
+    grid-area: mr;
+}
+
+.dc-dcell .dc-d-shift .dc-shift-work {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--text-error);
+}
+
+.dc-dcell .dc-d-shift .dc-shift-rest {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--text-success);
+}
+
+.dc-dcell.dc-dim {
+    opacity: 0.2;
+}
+
+.dc-dcell.dc-holiday {
+    background: rgba(206, 145, 120, 0.06);
+}
+
+.dc-dcell.dc-weekend {
+    background: rgba(100, 120, 160, 0.04);
+}
+
+/* ============================================================ */
+/*  API 管理 Modal                                                 */
+/* ============================================================ */
+
+.dc-api-modal .modal {
+    max-width: 560px;
+    max-height: 85vh;
+}
+
+.dc-api-modal .modal-content {
+    padding: 0;
+    overflow-y: auto;
+}
+
+.dc-api-manager {
+    padding: 0;
+}
+
+/* 列表（第一级） */
+.dc-api-list {
+    padding: 6px 0;
+}
+
+.dc-api-entry {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--background-modifier-border);
+    transition: background 0.12s;
+}
+
+.dc-api-entry:first-child {
+    border-top: none;
+}
+
+.dc-api-entry:hover {
+    background: var(--background-modifier-hover);
+}
+
+.dc-api-entry-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: var(--background-modifier-form-field);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+}
+
+.dc-api-entry-meta {
+    flex: 1;
+    min-width: 0;
+}
+
+.dc-api-entry-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-normal);
+}
+
+.dc-api-entry-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 编辑（第二级） */
+.dc-api-edit-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 18px;
+    border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.dc-api-edit-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-normal);
+}
+
+.dc-btn-back {
+    font-size: 12px;
+    padding: 3px 10px;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-accent);
+    cursor: pointer;
+}
+
+.dc-btn-back:hover {
+    background: var(--background-modifier-hover);
+}
+
+.dc-btn {
+    font-size: 11px;
+    padding: 4px 12px;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-accent);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.dc-btn:hover {
+    background: var(--background-modifier-hover);
+    border-color: var(--interactive-accent);
+}
+
+.dc-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* 表单 */
+.dc-api-form {
+    padding: 6px 0;
+}
+
+.dc-api-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 18px;
+    border-top: 1px solid var(--background-modifier-border);
+}
+
+.dc-api-row-top {
+    align-items: flex-start;
+}
+
+.dc-api-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-normal);
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-width: 80px;
+}
+
+.dc-api-ctrl {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.dc-api-input {
+    background: var(--background-modifier-form-field);
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 4px;
+    color: var(--text-normal);
+    font-size: 12px;
+    padding: 5px 9px;
+    min-width: 120px;
+    flex: 1;
+}
+
+.dc-api-input-wide {
+    min-width: 200px;
+}
+
+.dc-api-select {
+    width: 100%;
+    background: var(--background-modifier-form-field);
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 4px;
+    color: var(--text-normal);
+    font-size: 12px;
+    padding: 5px 9px;
+}
+
+.dc-api-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    padding: 0 18px 8px;
+}
+
+.dc-api-desc code {
+    background: var(--background-modifier-form-field);
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: var(--text-accent);
+    font-size: 11px;
+}
+
+.dc-api-block {
+    padding: 10px 18px;
+    border-top: 1px solid var(--background-modifier-border);
+}
+
+.dc-api-block-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-normal);
+    display: block;
+    margin-bottom: 6px;
+}
+
+.dc-api-textarea {
+    width: 100%;
+    background: var(--background-modifier-form-field);
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 4px;
+    color: var(--text-normal);
+    font-size: 12px;
+    padding: 8px 9px;
+    font-family: "SF Mono", Consolas, Menlo, monospace;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.dc-api-textarea-sm {
+    min-height: 48px;
+}
+
+.dc-api-parser {
+    min-height: 96px;
+}
+
+.dc-api-textarea:focus, .dc-api-input:focus {
+    outline: 1px solid var(--interactive-accent);
+}
+
+/* pill 标签 */
+.dc-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: var(--background-modifier-form-field);
+    color: var(--text-muted);
+}
+
+.dc-pill-ok {
+    background: rgba(78, 201, 176, 0.1);
+    color: var(--text-success);
+}
+
+/* 颜色选择 */
+.dc-color-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-normal);
+    margin-right: 12px;
+}
+
+.dc-color-label input[type="color"] {
+    width: 32px;
+    height: 22px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+/* select 下拉 */
+.dc-api-form select {
+    background: var(--background-modifier-form-field);
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 4px;
+    color: var(--text-normal);
+    font-size: 12px;
+    padding: 5px 28px 5px 9px;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23888'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+}
+
+.dc-api-form select:focus {
+    outline: 1px solid var(--interactive-accent);
+}
+
+/* ============================================================ */
+/*  日历显示面板：页签 / 信息池 / 拖放预览                          */
+/* ============================================================ */
+
+.dc-am-tabs {
+    display: flex;
+    gap: 4px;
+    margin: 12px 0 10px;
+    flex-wrap: wrap;
+}
+.dc-am-tab {
+    padding: 4px 14px;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 6px;
+    background: var(--background-secondary);
+    color: var(--text-normal);
+    cursor: pointer;
+    font-size: 13px;
+}
+.dc-am-tab.on {
+    background: var(--interactive-accent);
+    color: var(--text-on-accent);
+    border-color: var(--interactive-accent);
+}
+.dc-am-body {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+.dc-am-panel {
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 8px;
+    padding: 10px;
+    background: var(--background-secondary-alt);
+}
+.dc-am-pool {
+    flex: 0 0 128px;
+}
+.dc-am-panel-title {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+.dc-am-pool-chips {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.dc-am-chip {
+    display: inline-block;
+    padding: 4px 12px;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 999px;
+    background: var(--interactive-normal);
+    color: var(--text-normal);
+    cursor: grab;
+    font-size: 12px;
+    user-select: none;
+}
+.dc-am-chip:hover {
+    background: var(--interactive-hover);
+}
+.dc-am-preview {
+    flex: 1 1 0;
+    min-width: 220px;
+}
+
+/* 3x3 日格子锚点预览 */
+.dc-grid3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 6px;
+    width: 210px;
+    height: 210px;
+    margin: 0 auto;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 8px;
+    padding: 6px;
+    box-sizing: border-box;
+}
+.dc-zone-slot {
+    position: relative;
+    border: 1px dashed var(--background-modifier-border);
+    border-radius: 6px;
+    padding: 4px 12px 4px 8px;
+    min-height: 44px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    align-content: flex-start;
+    background: var(--background-primary);
+    box-sizing: border-box;
+}
+.dc-zone-slot:hover {
+    border-color: var(--interactive-accent);
+}
+.dc-zone-tag {
+    position: absolute;
+    top: 1px;
+    right: 3px;
+    font-size: 9px;
+    color: var(--text-faint);
+    pointer-events: none;
+}
+.dc-zone-date {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--text-normal);
+    margin-right: 4px;
+}
+.dc-zone-chip-view {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 1px 5px;
+    border-radius: 6px;
+    background: var(--background-modifier-hover);
+    font-size: 11px;
+}
+.dc-zone-chip-val {
+    color: var(--text-normal);
+}
+.dc-zone-chip-x {
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 1;
+    padding: 0;
+}
+.dc-zone-chip-x:hover {
+    color: var(--text-error);
+}
+
+/* 头部预览：标题前/后 */
+.dc-h-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 10px;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 8px;
+    background: var(--background-secondary-alt);
+}
+.dc-h-side {
+    display: flex;
+    flex: 1;
+    min-width: 80px;
+    min-height: 26px;
+    gap: 4px;
+    align-items: center;
+    padding: 4px 6px;
+    flex-wrap: wrap;
+    border: 1px dashed var(--background-modifier-border);
+    border-radius: 6px;
+}
+.dc-h-title {
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--text-normal);
+}
+
+/* 日格编辑器：中心格作为日期数字专属位 */
+.dc-center-date {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 2px;
+    cursor: default;
+}
+
+/* 已放置 chip 的字号调节器 */
+.dc-zone-chip-view {
+    align-items: center;
+}
+.dc-fs-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    margin-right: 1px;
+}
+.dc-fs-btn {
+    width: 14px;
+    height: 14px;
+    line-height: 1;
+    font-size: 11px;
+    border: 1px solid var(--background-modifier-border);
+    background: var(--background-modifier-form-field);
+    color: var(--text-muted);
+    border-radius: 3px;
+    cursor: pointer;
+    padding: 0;
+    text-align: center;
+}
+.dc-fs-btn:hover {
+    color: var(--text-accent);
+}
+.dc-fs-val {
+    font-size: 9px;
+    color: var(--text-faint);
+    min-width: 15px;
+    text-align: center;
+}
+
+/* 月度预览：复用真实日历结构与样式 */
+.dc-preview-month {
+    margin: 12px 18px 0;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 8px;
+    padding: 10px;
+    background: var(--background-secondary-alt);
+}
+.dc-preview-month .calendar-view-body {
+    padding-top: 6px;
+}
+
+/* 调休底色不透明度数值 */
+.dc-opacity-val {
+    font-size: 12px;
+    color: var(--text-muted);
+    min-width: 38px;
+    text-align: right;
 }

@@ -8,6 +8,47 @@ import SelectedItem from "../../entity/SelectedItem";
 import {CalendarViewType, NoteType, SelectedItemType} from "../../base/enum";
 import {PluginContext} from "../context";
 import StatisticLabel from "./StatisticLabel";
+import {DayItemFooterEntity} from "../../entity/DayItemFooterEntity";
+import {HeaderZone} from "../../entity/DisplayLayout";
+
+/**
+ * 按配置渲染某容器(年/季/月)的头部侧位信息（before 标题前 / after 标题后）
+ */
+function HeaderAlmanacSide({date, scope, side}: {
+    date: DateTime;
+    scope: 'year' | 'quarter' | 'month';
+    side: HeaderZone;
+}) {
+    const plugin = useContext(PluginContext)!;
+    const layout = plugin.calendarViewController.getHeaderLayout(scope);
+    const items = (layout[side] ?? []).filter(i => i.enabled);
+    if (items.length === 0) return null;
+
+    const entity = new DayItemFooterEntity(date);
+    const almanac = entity.almanac;
+    const separator = plugin.calendarViewController.getAlmanacSeparator();
+
+    const parts: string[] = [];
+    for (const it of items) {
+        const val = almanac[it.source as keyof typeof almanac];
+        if (!val) continue;
+        let text = val;
+        if (it.source === 'lunarMonth') text = `${val}(农)`;
+        const cls = (it.source === 'festival' || it.source === 'solarTerm')
+            ? 'dc-header-almanac-item dc-zone-special'
+            : 'dc-header-almanac-item';
+        parts.push(`<span class="${cls}" style="font-size:${it.fontSize ?? 9}px">${text}</span>`);
+    }
+    if (parts.length === 0) return null;
+
+    const sep = `<span class="dc-header-almanac-sep">${separator}</span>`;
+    return (
+        <span
+            className="dc-header-almanac"
+            dangerouslySetInnerHTML={{__html: parts.join(sep)}}
+        />
+    );
+}
 
 function YearItem() {
 
@@ -37,7 +78,9 @@ function YearItem() {
             <ChevronLeft className="d-icon" style={{visibility: hidden ? 'hidden' : 'visible'}} onClick={toLastYear}/>
             <div className="calendar-header-content-year"
                  onDoubleClick={() => plugin.noteController.openNoteByNoteType(DateTime.local(selectedDate.year), NoteType.YEARLY)}>
-                <div>{selectedDate.year}年</div>
+                <HeaderAlmanacSide date={selectedDate} scope="year" side="before"/>
+                <span>{selectedDate.year}年</span>
+                <HeaderAlmanacSide date={selectedDate} scope="year" side="after"/>
             </div>
             <ChevronRight className="d-icon" style={{visibility: hidden ? 'hidden' : 'visible'}} onClick={toNextYear}/>
         </div>
@@ -73,7 +116,9 @@ function MonthItem() {
             <ChevronLeft className="d-icon" style={{visibility: hidden ? 'hidden' : 'visible'}} onClick={toLastMonth}/>
             <div className="calendar-header-content-month"
                  onDoubleClick={() => plugin.noteController.openNoteByNoteType(DateTime.local(selectedDate.year, selectedDate.month), NoteType.MONTHLY)}>
-                <div>{selectedDate.month}月</div>
+                <HeaderAlmanacSide date={selectedDate} scope="month" side="before"/>
+                <span>{selectedDate.month}月</span>
+                <HeaderAlmanacSide date={selectedDate} scope="month" side="after"/>
             </div>
             <ChevronRight className="d-icon" style={{visibility: hidden ? 'hidden' : 'visible'}} onClick={toNextMonth}/>
         </div>
@@ -110,7 +155,9 @@ function QuarterItem() {
                          onClick={toLastQuarter}/>
             <div className="calendar-header-content-quarter"
                  onDoubleClick={() => plugin.noteController.openNoteByNoteType(DateTime.local(selectedDate.year, selectedDate.quarter * 3 - 2), NoteType.QUARTERLY)}>
+                <HeaderAlmanacSide date={selectedDate} scope="quarter" side="before"/>
                 <div>{plugin.viewController.parseQuarterName(selectedDate.quarter)}</div>
+                <HeaderAlmanacSide date={selectedDate} scope="quarter" side="after"/>
             </div>
             <ChevronRight className="d-icon" style={{visibility: hidden ? 'hidden' : 'visible'}}
                           onClick={toNextQuarter}/>

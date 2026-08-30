@@ -102,7 +102,7 @@ export default class TemplateController {
         return this.getTemplateFileByFilename(filename) !== null;
     }
 
-    public insertTemplate(noteType: NoteType) {
+    public async insertTemplate(noteType: NoteType): Promise<void> {
 
         if (!this.templateUtil.isEnable()) {
             return;
@@ -113,13 +113,15 @@ export default class TemplateController {
             return;
         }
 
-        this.notify(this, templateFile);
+        await this.notify(this, templateFile);
     }
 
-    public notify(templateController: TemplateController, templateFile: TAbstractFile) {
-        // 循环等待新创建的文件可被编辑，再插入模板
-        if (templateController.plugin.app.workspace.activeEditor !== null) {
-            templateController.insertTemplateImpl(templateFile);
+    public async notify(templateController: TemplateController, templateFile: TAbstractFile): Promise<void> {
+        // 循环等待新创建的文件编辑器完全就绪，再插入模板
+        // Obsidian 1.7.2+ 默认延迟加载标签页，activeEditor 存在但其 file/editor 可能尚未就绪
+        const editor = templateController.plugin.app.workspace.activeEditor;
+        if (editor && editor.file && editor.editor) {
+            await templateController.insertTemplateImpl(templateFile);
         }
         else {
             setTimeout(() => templateController.notify(templateController, templateFile), 100);
@@ -127,8 +129,8 @@ export default class TemplateController {
     }
 
     // 真正执行模板插入的函数
-    public insertTemplateImpl(templateFile: TAbstractFile) {
-        this.templateUtil.insertTemplateImpl(templateFile);
+    public async insertTemplateImpl(templateFile: TAbstractFile): Promise<void> {
+        await this.templateUtil.insertTemplateImpl(templateFile);
     }
 
     public getTemplateFileByFilename(filename: string): TAbstractFile | null {

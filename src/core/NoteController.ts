@@ -112,6 +112,80 @@ export default class NoteController {
         }
     }
 
+    public getNoteFolder(noteType: NoteType): string {
+        if (noteType === NoteType.DAILY) {
+            return this.plugin.database.setting.dailyNoteFolder;
+        }
+        else if (noteType === NoteType.WEEKLY) {
+            return this.plugin.database.setting.weeklyNoteFolder;
+        }
+        else if (noteType === NoteType.MONTHLY) {
+            return this.plugin.database.setting.monthlyNoteFolder;
+        }
+        else if (noteType === NoteType.QUARTERLY) {
+            return this.plugin.database.setting.quarterlyNoteFolder;
+        }
+        else if (noteType === NoteType.YEARLY) {
+            return this.plugin.database.setting.yearlyNoteFolder;
+        }
+        return "";
+    }
+
+    public setNoteFolder(noteType: NoteType, noteFolder: string): void {
+        if (noteType === NoteType.DAILY) {
+            this.plugin.database.setting.dailyNoteFolder = noteFolder;
+        }
+        else if (noteType === NoteType.WEEKLY) {
+            this.plugin.database.setting.weeklyNoteFolder = noteFolder;
+        }
+        else if (noteType === NoteType.MONTHLY) {
+            this.plugin.database.setting.monthlyNoteFolder = noteFolder;
+        }
+        else if (noteType === NoteType.QUARTERLY) {
+            this.plugin.database.setting.quarterlyNoteFolder = noteFolder;
+        }
+        else if (noteType === NoteType.YEARLY) {
+            this.plugin.database.setting.yearlyNoteFolder = noteFolder;
+        }
+    }
+
+    public getUseTemplate(noteType: NoteType): boolean {
+        if (noteType === NoteType.DAILY) {
+            return this.plugin.database.setting.dailyUseTemplate;
+        }
+        else if (noteType === NoteType.WEEKLY) {
+            return this.plugin.database.setting.weeklyUseTemplate;
+        }
+        else if (noteType === NoteType.MONTHLY) {
+            return this.plugin.database.setting.monthlyUseTemplate;
+        }
+        else if (noteType === NoteType.QUARTERLY) {
+            return this.plugin.database.setting.quarterlyUseTemplate;
+        }
+        else if (noteType === NoteType.YEARLY) {
+            return this.plugin.database.setting.yearlyUseTemplate;
+        }
+        return false;
+    }
+
+    public setUseTemplate(noteType: NoteType, useTemplate: boolean): void {
+        if (noteType === NoteType.DAILY) {
+            this.plugin.database.setting.dailyUseTemplate = useTemplate;
+        }
+        else if (noteType === NoteType.WEEKLY) {
+            this.plugin.database.setting.weeklyUseTemplate = useTemplate;
+        }
+        else if (noteType === NoteType.MONTHLY) {
+            this.plugin.database.setting.monthlyUseTemplate = useTemplate;
+        }
+        else if (noteType === NoteType.QUARTERLY) {
+            this.plugin.database.setting.quarterlyUseTemplate = useTemplate;
+        }
+        else if (noteType === NoteType.YEARLY) {
+            this.plugin.database.setting.yearlyUseTemplate = useTemplate;
+        }
+    }
+
     public getShouldConfirmBeforeCreatingNote(): boolean {
         return this.plugin.database.setting.shouldConfirmBeforeCreatingNote;
     }
@@ -123,19 +197,19 @@ export default class NoteController {
     public getNotePatternPlaceHolder(noteType: NoteType): string {
 
         if (noteType === NoteType.DAILY) {
-            return "日记/yyyy-MM-dd";
+            return "yyyy-MM-dd";
         }
         else if (noteType === NoteType.WEEKLY) {
-            return "周记/yyyy-WW";
+            return "yyyy-WW";
         }
         else if (noteType === NoteType.MONTHLY) {
-            return "月度总结/yyyy-MM";
+            return "yyyy-MM";
         }
         else if (noteType === NoteType.QUARTERLY) {
-            return "季度总结/yyyy-qq";
+            return "yyyy-qq";
         }
         else if (noteType === NoteType.YEARLY) {
-            return "年度总结/yyyy";
+            return "yyyy";
         }
 
         return "";
@@ -155,7 +229,9 @@ export default class NoteController {
         if (notePattern.length === 0) {
             return null;
         }
-        return date.setLocale(navigator.language).toFormat(notePattern).concat(".md");
+        const folder: string = this.getNoteFolder(noteType).trim();
+        const base: string = folder.length > 0 ? folder.concat("/", notePattern) : notePattern;
+        return date.setLocale(navigator.language).toFormat(base).concat(".md");
     }
 
     public openNoteBySelectedItem(selectedItem: SelectedItem): void {
@@ -205,33 +281,37 @@ export default class NoteController {
 
     public async createNote(filename: Path): Promise<void> {
         const abstractFile: TAbstractFile = await PathUtil.create(filename, this.plugin.app.vault);
-        this.openNoteTabView(abstractFile as TFile);
-        this.plugin.templateController.insertTemplate(this.noteType);
+        await this.openNoteTabView(abstractFile as TFile);
+        // 仅在该周期笔记开启「使用模板」时才套用模板
+        if (this.getUseTemplate(this.noteType)) {
+            await this.plugin.templateController.insertTemplate(this.noteType);
+        }
         // 新建文件之后，需要更新统计信息
         this.plugin.noteStatisticController.addTaskByFile(abstractFile);
     }
 
-    private openNoteTabView(tFile: TFile): void {
+    private async openNoteTabView(tFile: TFile): Promise<void> {
+        const workspace = this.plugin.app.workspace;
         // 寻找已打开的标签页
-        let targetView: MarkdownView | null = null;
-        app.workspace.iterateRootLeaves(leaf => {
+        let targetLeaf: WorkspaceLeaf | null = null;
+        workspace.iterateRootLeaves(leaf => {
             if (leaf.getViewState().type === "markdown" && leaf.getDisplayText() === tFile.basename) {
                 let view = leaf.view as MarkdownView;
-                if (view.file !== null && view.file.path === tFile.path && targetView === null) {
-                    targetView = view;
+                if (view.file !== null && view.file.path === tFile.path && targetLeaf === null) {
+                    targetLeaf = leaf;
                 }
             }
         });
 
-        if (targetView === null) {
-            targetView = new MarkdownView(app.workspace.getLeaf("tab"));
-            const targetLeaf: WorkspaceLeaf = targetView.leaf;
-            targetLeaf.openFile(tFile).then(() => {
-            });
+        if (targetLeaf === null) {
+            // 使用标准 API 获取新标签页，由 Obsidian 自动创建视图
+            targetLeaf = workspace.getLeaf("tab");
         }
-        app.workspace.revealLeaf(targetView.leaf);
+        // 等待文件在编辑器中加载完成，确保编辑器就绪后再插入模板
+        await targetLeaf.openFile(tFile);
+        workspace.revealLeaf(targetLeaf);
         // 移动焦点到笔记编辑区域
-        app.workspace.setActiveLeaf(targetView.leaf, {focus: true});
+        workspace.setActiveLeaf(targetLeaf, {focus: true});
     }
 
 }

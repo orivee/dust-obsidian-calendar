@@ -72,3 +72,17 @@ export enum TemplatePlugin {
     OBSIDIAN = 1,
     TEMPLATER = 2
 }
+
+/**
+ * 万年历字段标识
+ */
+export enum AlmanacFieldKey {
+    LUNAR_DAY = 'lunarDay',
+    LUNAR_MONTH = 'lunarMonth',
+    GAN_ZHI = 'ganzhi',
+    GAN_ZHI_DAY = 'ganzhiDay',
+    ZODIAC = 'zodiac',
+    CONSTELLATION = 'constellation',
+    SOLAR_TERM = 'solarTerm',
+    FESTIVAL = 'festival',
+}

@@ -19,7 +19,7 @@ export default class ObsidianTemplateUtil extends TemplateUtil {
         return new Path((this.plugin.app as any).internalPlugins.plugins.templates.instance.options.folder);
     }
 
-    public insertTemplateImpl(templateFile: TAbstractFile) {
+    public async insertTemplateImpl(templateFile: TAbstractFile): Promise<void> {
         let templatesPlugin = (this.plugin.app as any).internalPlugins.plugins.templates;
         templatesPlugin.instance.insertTemplate(templateFile);
     }

@@ -1,66 +1,33 @@
 import {PluginSettingTab, Setting} from "obsidian";
-import {createRoot, Root} from "react-dom/client";
-import {FontSizeChangeMode, NoteType, TemplatePlugin} from "../../base/enum";
+import {createRoot} from "react-dom/client";
+import {FontSizeChangeMode} from "../../base/enum";
 import DustCalendarPlugin from "../../main";
 import ImmutableFontSizeSlider from "./ImmutableFontSizeSlider";
 import FontSizeChangeModeSelect from "./FontSizeChangeModeSelect";
 import QuarterNameModeSelect from "./QuarterNameModeSelect";
 import TemplatePluginSelect from "./TemplatePluginSelect";
-import NoteTemplate from "./NoteTemplate";
-import NotePattern from "./NotePattern";
 import DotUpperLimitSelect from "./DotUpperLimitSelect";
+import PeriodicNotesSettingModal from "./PeriodicNotesSettingModal";
 import TodoAnnotationModeSelect from "./TodoAnnotationModeSelect";
 import WordsPerDotInput from "./WordsPerDotInput";
+import AlmanacManagementModal from "./AlmanacManagementModal";
+import ApiManagementModal from "./ApiManagementModal";
 
 
 export default class MainSettingTab extends PluginSettingTab {
 
     private plugin: DustCalendarPlugin;
-    private fontSizeChangeModeSelectRoot: Root | null;
-    private immutableFontSizeSliderRoot: Root | null;
-    private quarterNameModeSelectRoot: Root | null;
-    private wordsPerDotInputRoot: Root | null;
-    private dotUpperLimitSelectRoot: Root | null;
-    private todoAnnotationModeSelectRoot: Root | null;
-    private templatePluginSelectRoot: Root | null;
-    private dailyNotePatternRoot: Root | null;
-    private dailyNoteTemplateRoot: Root | null;
-    private weeklyNotePatternRoot: Root | null;
-    private weeklyNoteTemplateRoot: Root | null;
-    private monthlyNotePatternRoot: Root | null;
-    private monthlyNoteTemplateRoot: Root | null;
-    private quarterlyNotePatternRoot: Root | null;
-    private quarterlyNoteTemplateRoot: Root | null;
-    private yearlyNotePatternRoot: Root | null;
-    private yearlyNoteTemplateRoot: Root | null;
 
     constructor(plugin: DustCalendarPlugin) {
         super(plugin.app, plugin);
         this.plugin = plugin;
-        this.fontSizeChangeModeSelectRoot = null;
-        this.immutableFontSizeSliderRoot = null;
-        this.quarterNameModeSelectRoot = null;
-        this.wordsPerDotInputRoot = null;
-        this.dotUpperLimitSelectRoot = null;
-        this.todoAnnotationModeSelectRoot = null;
-        this.templatePluginSelectRoot = null;
-        this.dailyNotePatternRoot = null;
-        this.dailyNoteTemplateRoot = null;
-        this.weeklyNotePatternRoot = null;
-        this.weeklyNoteTemplateRoot = null;
-        this.monthlyNotePatternRoot = null;
-        this.monthlyNoteTemplateRoot = null;
-        this.quarterlyNotePatternRoot = null;
-        this.quarterlyNoteTemplateRoot = null;
-        this.yearlyNotePatternRoot = null;
-        this.yearlyNoteTemplateRoot = null;
     }
 
     display(): any {
         const {containerEl} = this;
         containerEl.empty();
-        this.displayShouldDisplayLunarInfoToggle();
-        this.displayShouldDisplayHolidayInfo();
+
+        // 现有设置项（已删除「是否显示农历信息」和「是否显示调休信息」两个总开关）
         this.displayFontSizeChangeModeSelect();
         this.displayImmutableFontSizeSlider();
         this.displayQuarterNameModeSelect();
@@ -70,63 +37,50 @@ export default class MainSettingTab extends PluginSettingTab {
         this.displayShouldConfirmBeforeCreatingNoteToggle();
         this.displayTemplatePluginSelect();
 
-        this.displayNoteSetting(NoteType.DAILY, "每日笔记", this.dailyNotePatternRoot, this.dailyNoteTemplateRoot);
-        this.displayNoteSetting(NoteType.WEEKLY, "每周笔记", this.weeklyNotePatternRoot, this.weeklyNoteTemplateRoot);
-        this.displayNoteSetting(NoteType.MONTHLY, "每月笔记", this.monthlyNotePatternRoot, this.monthlyNoteTemplateRoot);
-        this.displayNoteSetting(NoteType.QUARTERLY, "季度笔记", this.quarterlyNotePatternRoot, this.quarterlyNoteTemplateRoot);
-        this.displayNoteSetting(NoteType.YEARLY, "年度笔记", this.yearlyNotePatternRoot, this.yearlyNoteTemplateRoot);
+        // 周期笔记：将每日 / 每周 / 每月 / 季度 / 年度笔记归为一个设置分组
+        this.displayPeriodicNotesSection();
+
+        // 分割线
+        this.displayDivider();
+
+        // 日历显示排版管理
+        this.displayAlmanacManagement();
+
+        // 分割线
+        this.displayDivider();
+
+        // API 管理
+        this.displayApiManagement();
+
+        // 底部说明
+        this.displayFooterNote();
     }
 
     async hide(): Promise<any> {
         await this.plugin.database.saveSetting();
         this.plugin.calendarViewController.forceFlush();
-        // this.plugin.flushCalendarView();
         return super.hide();
     }
+
+    // ─── 现有设置项 ───
 
     private displayFontSizeChangeModeSelect(): void {
         const {containerEl} = this;
         let settingComponent = new Setting(containerEl);
-        this.fontSizeChangeModeSelectRoot = createRoot(settingComponent.settingEl);
-        this.fontSizeChangeModeSelectRoot.render(
+        const root = createRoot(settingComponent.settingEl);
+        root.render(
             <FontSizeChangeModeSelect plugin={this.plugin}/>
         );
     }
 
-    private displayShouldDisplayLunarInfoToggle(): void {
-        const {containerEl} = this;
-        let element = new Setting(containerEl);
-        element.setName("是否显示农历信息").setDesc("关闭后不再显示农历月份、日期、节气、节日。");
-        element.addToggle(toggle => {
-            toggle.setValue(this.plugin.calendarViewController.getShouldDisplayLunarInfo());
-            toggle.onChange(async (value) => {
-                this.plugin.calendarViewController.setShouldDisplayLunarInfo(value);
-            });
-        });
-    }
-
-    private displayShouldDisplayHolidayInfo(): void {
-        const {containerEl} = this;
-        let noteOptionElement = new Setting(containerEl);
-        noteOptionElement.setName("是否显示调休信息").setDesc("关闭后不再显示调休信息。");
-        noteOptionElement.addToggle(toggle => {
-            toggle.setValue(this.plugin.calendarViewController.getShouldDisplayHolidayInfo());
-            toggle.onChange(async (value) => {
-                this.plugin.calendarViewController.setShouldDisplayHolidayInfo(value);
-            });
-        });
-    }
-
     private displayImmutableFontSizeSlider(): void {
-
         if (this.plugin.database.setting.fontSizeChangeMode !== FontSizeChangeMode.IMMUTABLE) {
             return;
         }
-
         const {containerEl} = this;
         let settingComponent = new Setting(containerEl);
-        this.immutableFontSizeSliderRoot = createRoot(settingComponent.settingEl);
-        this.immutableFontSizeSliderRoot.render(
+        const root = createRoot(settingComponent.settingEl);
+        root.render(
             <ImmutableFontSizeSlider plugin={this.plugin}/>
         );
     }
@@ -134,8 +88,8 @@ export default class MainSettingTab extends PluginSettingTab {
     private displayQuarterNameModeSelect(): void {
         const {containerEl} = this;
         let settingComponent = new Setting(containerEl);
-        this.quarterNameModeSelectRoot = createRoot(settingComponent.settingEl);
-        this.quarterNameModeSelectRoot.render(
+        const root = createRoot(settingComponent.settingEl);
+        root.render(
             <QuarterNameModeSelect plugin={this.plugin}/>
         );
     }
@@ -143,8 +97,8 @@ export default class MainSettingTab extends PluginSettingTab {
     private displayWordsPerDotInput(): void {
         const {containerEl} = this;
         let settingComponent = new Setting(containerEl);
-        this.wordsPerDotInputRoot = createRoot(settingComponent.settingEl);
-        this.wordsPerDotInputRoot.render(
+        const root = createRoot(settingComponent.settingEl);
+        root.render(
             <WordsPerDotInput plugin={this.plugin}/>
         );
     }
@@ -152,8 +106,8 @@ export default class MainSettingTab extends PluginSettingTab {
     private displayDotUpperLimitSelect(): void {
         const {containerEl} = this;
         let settingComponent = new Setting(containerEl);
-        this.dotUpperLimitSelectRoot = createRoot(settingComponent.settingEl);
-        this.dotUpperLimitSelectRoot.render(
+        const root = createRoot(settingComponent.settingEl);
+        root.render(
             <DotUpperLimitSelect plugin={this.plugin}/>
         );
     }
@@ -161,8 +115,8 @@ export default class MainSettingTab extends PluginSettingTab {
     private displayTodoAnnotationModeSelect(): void {
         const {containerEl} = this;
         let settingComponent = new Setting(containerEl);
-        this.todoAnnotationModeSelectRoot = createRoot(settingComponent.settingEl);
-        this.todoAnnotationModeSelectRoot.render(
+        const root = createRoot(settingComponent.settingEl);
+        root.render(
             <TodoAnnotationModeSelect plugin={this.plugin}/>
         );
     }
@@ -182,53 +136,63 @@ export default class MainSettingTab extends PluginSettingTab {
     private displayTemplatePluginSelect(): void {
         const {containerEl} = this;
         let settingComponent = new Setting(containerEl);
-        this.templatePluginSelectRoot = createRoot(settingComponent.settingEl);
-        this.templatePluginSelectRoot.render(
+        const root = createRoot(settingComponent.settingEl);
+        root.render(
             <TemplatePluginSelect plugin={this.plugin}/>
         );
     }
 
-    private displayNoteSetting(noteType: NoteType, title: string, notePatternRoot: Root | null, noteTemplateRoot: Root | null): void {
+    // ─── 周期笔记分组 ───
+
+    private displayPeriodicNotesSection(): void {
         const {containerEl} = this;
 
-        const noteOption = this.plugin.noteController.getNoteOption(noteType);
-
-        let noteOptionElement = new Setting(containerEl);
-        noteOptionElement.setName(title).setHeading();
-        noteOptionElement.addToggle(toggle => {
-            toggle.setValue(noteOption);
-            toggle.onChange(async (value) => {
-                this.plugin.noteController.setNoteOption(noteType, value);
-                this.display();
+        let element = new Setting(containerEl);
+        element.setName("周期笔记")
+            .setDesc("为日 / 周 / 月 / 季 / 年笔记分别配置存储文件夹与模板。");
+        element.addButton(button => {
+            button.setButtonText("设置").setCta().onClick(() => {
+                new PeriodicNotesSettingModal(this.plugin).open();
             });
         });
+    }
 
-        if (!noteOption) {
-            return;
-        }
+    // ─── 新增：日历显示排版管理 ───
 
-        let notePatternElement = new Setting(containerEl);
-        notePatternElement.settingEl.empty();
-        notePatternRoot = createRoot(notePatternElement.settingEl);
-        notePatternRoot.render(
-            <NotePattern plugin={this.plugin} noteType={noteType}/>
-        );
+    private displayDivider(): void {
+        const {containerEl} = this;
+        containerEl.createDiv({cls: 'dc-setting-divider'});
+    }
 
-        // 是否选择了模板插件
-        if (this.plugin.templateController.getTemplatePlugin() === TemplatePlugin.NONE) {
-            return;
-        }
+    private displayAlmanacManagement(): void {
+        const {containerEl} = this;
+        let element = new Setting(containerEl);
+        element.setName("日历显示")
+            .setDesc("统一管理万年历与天气信息在日历中的排版：日格子（九宫格锚点）与年/季/月头部，均可拖拽摆放。");
+        element.addButton(button => {
+            button.setButtonText("管理").setCta().onClick(() => {
+                new AlmanacManagementModal(this.plugin).open();
+            });
+        });
+    }
 
-        // 指定的模板插件是否启用
-        if (!this.plugin.templateController.isTemplatePluginEnable()) {
-            return;
-        }
+    // ─── 新增：API 管理 ───
 
-        let noteTemplateElement = new Setting(containerEl);
-        noteTemplateElement.settingEl.empty();
-        noteTemplateRoot = createRoot(noteTemplateElement.settingEl);
-        noteTemplateRoot.render(
-            <NoteTemplate plugin={this.plugin} noteType={noteType}/>
-        );
+    private displayApiManagement(): void {
+        const {containerEl} = this;
+        let element = new Setting(containerEl);
+        element.setName("API 管理")
+            .setDesc("统一管理调休、天气的外部数据源接口。每个接口由你自行编写解析器（无预设下拉）。");
+        element.addButton(button => {
+            button.setButtonText("管理").setCta().onClick(() => {
+                new ApiManagementModal(this.plugin).open();
+            });
+        });
+    }
+
+    private displayFooterNote(): void {
+        const {containerEl} = this;
+        const note = containerEl.createDiv({cls: 'dc-setting-note'});
+        note.innerHTML = '所有配置随 Obsidian 插件数据（data.json）持久化存储。<br>缓存策略：调休按年份缓存，天气按天缓存。';
     }
 }
