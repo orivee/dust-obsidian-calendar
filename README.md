@@ -13,7 +13,9 @@
 
 更符合中国习惯的日历插件，支持同时显示公历、农历、星期、节气、节假日、调休等信息，支持切换月视图和年视图，支持关联创建周期性笔记。周期性笔记包括：每日笔记、每周笔记、每月笔记、季度笔记、年度笔记。
 
-![](./resource/overview.jpg)
+## 关于本项目
+
+本仓库是基于 [a-nano-dust/dust-obsidian-calendar](https://github.com/a-nano-dust/dust-obsidian-calendar)（原版 Dust Calendar，MIT License）的二次开发版本，由 **wanguliu** 维护。在保留原版全部功能的基础上，新增了可拖拽的信息布局、API 数据源接入、周期笔记设置等能力。感谢原作者的出色工作。
 
 ## 安装
 
@@ -67,8 +69,6 @@
 
 如下展示了一个可能的配置内容：
 
-![](./resource/setting.jpg)
-
 配置完成后，按照如下方式进行操作即可创建笔记：
 
 - 创建每日笔记：在月视图下双击日期；
@@ -79,13 +79,9 @@
 
 当然，我们也可以通过命令创建与当前日期匹配的周期性笔记。
 
-![](./resource/create_note_by_command.jpg)
-
 ### 笔记信息统计
 
 Dust Calendar 会统计笔记中的字数和待办，并将这些信息以小圆点或小圆孔的方式标注在与笔记关联的日历组件上。在插件设置中，允许设置多少字标注一个点以及点数上限，还可以设置待办的标注方式。
-
-![统计信息设置项](./resource/setting_statistic.jpg)
 
 待办的标注方式有三种：
 
@@ -93,10 +89,6 @@ Dust Calendar 会统计笔记中的字数和待办，并将这些信息以小圆
 - 颜色标注：如果笔记中包含未完成的待办，用于标注笔记字数的小圆点会以一种特殊的颜色显示（默认是警告色）；
 - 圆孔标注：如果笔记中包含未完成的待办，就额外标注一个小圆孔。
 
-![统计信息（待办圆孔标注）](./resource/statistic_hole_annotation.jpg)
-
-![统计信息（待办颜色标注）](./resource/statistic_color_annotation.jpg)
-
 ## 联系和反馈
 
-如果你在使用该插件过程中，遇到各种问题、或有什么好的建议，欢迎在 [GitHub issues](https://github.com/a-nano-dust/dust-obsidian-calendar/issues) 中提出。
+如果你在使用该插件过程中，遇到各种问题、或有什么好的建议，欢迎在 [GitHub issues](https://github.com/wanguliux/dust-obsidian-calendar/issues) 中提出。
