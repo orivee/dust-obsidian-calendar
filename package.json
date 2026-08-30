@@ -1,6 +1,6 @@
 {
-	"name": "@nano-dust/dust-calendar",
-	"version": "1.5.0",
+	"name": "dust-calendar",
+	"version": "2.0.0",
 	"description": "a calendar plugin for obsidian",
 	"main": "main.js",
 	"scripts": {
@@ -8,7 +8,7 @@
 		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production"
 	},
 	"keywords": [],
-	"author": "Nano Dust",
+	"author": "wanguliu",
 	"license": "MIT",
 	"devDependencies": {
 		"@reduxjs/toolkit": "^2.2.1",
