@@ -32,7 +32,7 @@ export default function WordsPerDotInput({plugin}: { plugin: DustCalendarPlugin 
             </div>
         </div>
         <div className="setting-item-control">
-            <input type="number" value={wordsPerDot} onChange={onInputChange}/>
+            <input type="number" inputMode="numeric" value={wordsPerDot} onChange={onInputChange}/>
         </div>
     </>
 }

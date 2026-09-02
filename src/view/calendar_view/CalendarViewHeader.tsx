@@ -11,6 +11,12 @@ import StatisticLabel from "./StatisticLabel";
 import {DayItemFooterEntity} from "../../entity/DayItemFooterEntity";
 import {HeaderZone} from "../../entity/DisplayLayout";
 
+/** 触屏设备无 hover，箭头常显；桌面保留 hover 显隐 */
+function useArrowsVisible(): boolean {
+    const [visible] = useState(() => !(window.matchMedia?.('(hover: hover)').matches ?? true));
+    return visible;
+}
+
 /**
  * 按配置渲染某容器(年/季/月)的头部侧位信息（before 标题前 / after 标题后）
  */
@@ -52,6 +58,7 @@ function HeaderAlmanacSide({date, scope, side}: {
 
 function YearItem() {
 
+    const arrowsAlwaysVisible = useArrowsVisible();
     const [hidden, setHidden] = useState(true);
     const dispatch = useAppDispatch();
     const selectedItem = useAppSelector(selectSelectedItem);
@@ -72,17 +79,19 @@ function YearItem() {
         dispatch(updateSelectedItem(newSelectedItem));
     }
 
+    const arrowVisibility = arrowsAlwaysVisible || !hidden;
+
     return <div className="calendar-header-block-year">
         <div className="calendar-header-body-year" onMouseEnter={() => setHidden(false)}
              onMouseLeave={() => setHidden(true)}>
-            <ChevronLeft className="d-icon" style={{visibility: hidden ? 'hidden' : 'visible'}} onClick={toLastYear}/>
+            <ChevronLeft className="d-icon" style={{visibility: arrowVisibility ? 'visible' : 'hidden'}} onClick={toLastYear}/>
             <div className="calendar-header-content-year"
                  onDoubleClick={() => plugin.noteController.openNoteByNoteType(DateTime.local(selectedDate.year), NoteType.YEARLY)}>
                 <HeaderAlmanacSide date={selectedDate} scope="year" side="before"/>
                 <span>{selectedDate.year}年</span>
                 <HeaderAlmanacSide date={selectedDate} scope="year" side="after"/>
             </div>
-            <ChevronRight className="d-icon" style={{visibility: hidden ? 'hidden' : 'visible'}} onClick={toNextYear}/>
+            <ChevronRight className="d-icon" style={{visibility: arrowVisibility ? 'visible' : 'hidden'}} onClick={toNextYear}/>
         </div>
         <StatisticLabel date={DateTime.local(selectedDate.year)} noteType={NoteType.YEARLY}/>
     </div>
@@ -90,6 +99,7 @@ function YearItem() {
 
 function MonthItem() {
 
+    const arrowsAlwaysVisible = useArrowsVisible();
     const [hidden, setHidden] = useState(true);
     const dispatch = useAppDispatch();
     const selectedItem = useAppSelector(selectSelectedItem);
@@ -110,17 +120,19 @@ function MonthItem() {
         dispatch(updateSelectedItem(newSelectedItem));
     }
 
+    const arrowVisibility = arrowsAlwaysVisible || !hidden;
+
     return <div className="calendar-header-block-month">
         <div className="calendar-header-body-month" onMouseEnter={() => setHidden(false)}
              onMouseLeave={() => setHidden(true)}>
-            <ChevronLeft className="d-icon" style={{visibility: hidden ? 'hidden' : 'visible'}} onClick={toLastMonth}/>
+            <ChevronLeft className="d-icon" style={{visibility: arrowVisibility ? 'visible' : 'hidden'}} onClick={toLastMonth}/>
             <div className="calendar-header-content-month"
                  onDoubleClick={() => plugin.noteController.openNoteByNoteType(DateTime.local(selectedDate.year, selectedDate.month), NoteType.MONTHLY)}>
                 <HeaderAlmanacSide date={selectedDate} scope="month" side="before"/>
                 <span>{selectedDate.month}月</span>
                 <HeaderAlmanacSide date={selectedDate} scope="month" side="after"/>
             </div>
-            <ChevronRight className="d-icon" style={{visibility: hidden ? 'hidden' : 'visible'}} onClick={toNextMonth}/>
+            <ChevronRight className="d-icon" style={{visibility: arrowVisibility ? 'visible' : 'hidden'}} onClick={toNextMonth}/>
         </div>
         <StatisticLabel date={DateTime.local(selectedDate.year, selectedDate.month)} noteType={NoteType.MONTHLY}/>
     </div>
@@ -128,6 +140,7 @@ function MonthItem() {
 
 function QuarterItem() {
 
+    const arrowsAlwaysVisible = useArrowsVisible();
     const [hidden, setHidden] = useState(true);
     const dispatch = useAppDispatch();
     const selectedItem = useAppSelector(selectSelectedItem);
@@ -148,10 +161,12 @@ function QuarterItem() {
         dispatch(updateSelectedItem(newSelectedItem));
     }
 
+    const arrowVisibility = arrowsAlwaysVisible || !hidden;
+
     return <div className="calendar-header-block-quarter">
         <div className="calendar-header-body-quarter" onMouseEnter={() => setHidden(false)}
              onMouseLeave={() => setHidden(true)}>
-            <ChevronLeft className="d-icon" style={{visibility: hidden ? 'hidden' : 'visible'}}
+            <ChevronLeft className="d-icon" style={{visibility: arrowVisibility ? 'visible' : 'hidden'}}
                          onClick={toLastQuarter}/>
             <div className="calendar-header-content-quarter"
                  onDoubleClick={() => plugin.noteController.openNoteByNoteType(DateTime.local(selectedDate.year, selectedDate.quarter * 3 - 2), NoteType.QUARTERLY)}>
@@ -159,7 +174,7 @@ function QuarterItem() {
                 <div>{plugin.viewController.parseQuarterName(selectedDate.quarter)}</div>
                 <HeaderAlmanacSide date={selectedDate} scope="quarter" side="after"/>
             </div>
-            <ChevronRight className="d-icon" style={{visibility: hidden ? 'hidden' : 'visible'}}
+            <ChevronRight className="d-icon" style={{visibility: arrowVisibility ? 'visible' : 'hidden'}}
                           onClick={toNextQuarter}/>
         </div>
         <StatisticLabel date={DateTime.local(selectedDate.year, selectedDate.quarter * 3 - 2)}

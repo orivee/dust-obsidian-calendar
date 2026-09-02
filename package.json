@@ -5,7 +5,10 @@
 	"main": "main.js",
 	"scripts": {
 		"dev": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs",
-		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production"
+		"build:main": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+		"build:cli": "node esbuild.config.mjs cli production",
+		"build": "npm run build:main && npm run build:cli",
+		"cli": "node dist/cli.js"
 	},
 	"keywords": [],
 	"author": "wanguliu",

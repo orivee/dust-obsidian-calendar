@@ -1,6 +1,7 @@
 import DustCalendarPlugin from "../main";
 import PluginSetting from "../entity/PluginSetting";
 import {DisplayItem, createDefaultDisplayLayout} from "../entity/DisplayLayout";
+import {normalizeSettings} from "../settings/settingsSchema";
 
 
 /**
@@ -17,7 +18,8 @@ export default class Database {
     }
 
     public async loadSetting(): Promise<void> {
-        this.setting = Object.assign({}, this.setting, await this.plugin.loadData());
+        // 经纯层 schema 归一化（深度合并默认值 + 结构补全），与 CLI 同源
+        this.setting = normalizeSettings(await this.plugin.loadData());
         this.migratePeriodicNotePaths();
         this.migrateDisplayLayout();
     }

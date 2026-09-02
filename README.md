@@ -89,6 +89,55 @@ Dust Calendar 会统计笔记中的字数和待办，并将这些信息以小圆
 - 颜色标注：如果笔记中包含未完成的待办，用于标注笔记字数的小圆点会以一种特殊的颜色显示（默认是警告色）；
 - 圆孔标注：如果笔记中包含未完成的待办，就额外标注一个小圆孔。
 
+## 命令行工具（CLI）
+
+Dust Calendar 附带一个命令行工具，用于在 Obsidian 界面之外配置插件设置、清理缓存、预览周期笔记文件名。适合脚本化、批量操作与 AI 集成场景。
+
+### 构建
+
+```bash
+npm run build:cli     # 生成 dist/cli.js
+```
+
+### 使用
+
+```bash
+node dist/cli.js <命令> [参数] [选项]
+```
+
+写盘命令（settings set / reset / cache clear）需要指定 `--vault <仓库根>`（含 `.obsidian` 的目录）或 `--data <data.json>`。所有命令支持 `--json` 输出结构化结果。
+
+| 命令 | 说明 |
+|------|------|
+| `settings list` | 列出全部设置项与当前值 |
+| `settings get <path>` | 读取单个设置项（支持点分路径，如 `tiaoxiuApi.workColor`） |
+| `settings set <path> <value>` | 写入设置项（value 为 JSON 时自动解析；枚举可传数字或中文标签） |
+| `settings reset [--key <path>]` | 重置单个设置项为默认值 |
+| `settings reset --all --yes` | 重置全部设置与缓存（破坏性，需 `--yes`） |
+| `cache clear` | 清空调休/天气缓存 |
+| `preview --type <t> --date <d>` | 预览周期笔记文件名（t: daily/weekly/monthly/quarterly/yearly） |
+
+### 示例
+
+```bash
+# 查看全部设置
+node dist/cli.js settings list --vault "E:\我的文档\第二大脑"
+
+# 读取/写入单个设置项
+node dist/cli.js settings get tiaoxiuApi.workColor --vault "..."
+node dist/cli.js settings set dailyNoteFolder "日记" --vault "..."
+node dist/cli.js settings set tiaoxiuApi.displayMode tint --vault "..."
+
+# 写入布局（JSON 自动归一化）
+node dist/cli.js settings set displayLayout.day.zones.bl '[{"source":"lunarDay","enabled":true}]' --vault "..."
+
+# 清缓存 / 预览文件名
+node dist/cli.js cache clear --vault "..."
+node dist/cli.js preview --type daily --date 2026-08-30 --vault "..."
+```
+
+> 注意：通过 CLI 修改设置后，需在 Obsidian 中重载插件（或重启）才会生效。
+
 ## 联系和反馈
 
 如果你在使用该插件过程中，遇到各种问题、或有什么好的建议，欢迎在 [GitHub issues](https://github.com/wanguliux/dust-obsidian-calendar/issues) 中提出。

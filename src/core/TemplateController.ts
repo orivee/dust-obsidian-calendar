@@ -177,7 +177,26 @@ export default class TemplateController {
         }
         let newFilename = new Path(newFilenameStr);
 
+        // 先按「模板文件夹根目录下直属文件」精确匹配
         const fullPath = folder.append(newFilename);
-        return this.plugin.app.vault.getAbstractFileByPath(fullPath.string)
+        const directHit = this.plugin.app.vault.getAbstractFileByPath(fullPath.string);
+        if (directHit !== null) {
+            return directHit;
+        }
+
+        // 模板可能放在模板文件夹的子目录中（如 模板库/通用场景/template-日记.md）。
+        // 对 .md 用纯文件名匹配；对其他类型文件用「文件名.扩展名」匹配。
+        const desiredName = pureFilename.extension.string.length === 0
+            ? newFilename.string
+            : pureFilename.string;
+        const candidates = this.plugin.app.vault.getFiles()
+            .filter((f) => f.path.startsWith(folder.string + "/") && !f.path.startsWith(folder.string + "//"))
+            .filter((f) => (pureFilename.extension.string.length === 0 ? f.basename === pureFilename.string : f.name === desiredName));
+        if (candidates.length === 0) {
+            return null;
+        }
+        // 多个同名文件时优先取层级最浅的
+        candidates.sort((a, b) => a.path.length - b.path.length);
+        return candidates[0];
     }
 }

@@ -1,5 +1,5 @@
 import {Modal} from "obsidian";
-import React, {useCallback, useRef, useState} from "react";
+import React, {useCallback, useMemo, useRef, useState} from "react";
 import {createRoot, Root} from "react-dom/client";
 import DustCalendarPlugin from "../../main";
 import {DateTime} from "luxon";
@@ -81,6 +81,9 @@ function AlmanacManager({
     const [layout, setLayout] = useState<DisplayLayout>(() => deepClone(plugin.database.setting.displayLayout));
     const [tab, setTab] = useState<DisplayScope>('day');
     const dragSource = useRef<DisplaySource | null>(null);
+    // 触屏设备（pointer: coarse）自动启用「点击式放置」：点选 chip → 点目标锚点放置
+    const isTouch = useMemo(() => window.matchMedia?.('(pointer: coarse)').matches ?? false, []);
+    const [clickSource, setClickSource] = useState<DisplaySource | null>(null);
 
     const patchLayout = useCallback((fn: (next: DisplayLayout) => void) => {
         setLayout(prev => {
@@ -101,20 +104,38 @@ function AlmanacManager({
         });
     };
 
+    // 放置逻辑（拖放与点击共用）：scope 决定容器，zone 决定锚点；日格中心格保留给日期数字
+    const place = useCallback((scope: DisplayScope, zone: string, source: DisplaySource | null) => {
+        if (!source) return;
+        if (scope === 'day' && zone === 'c') return;
+        if (!scopeSources(scope).includes(source)) return;
+        setItem(scope)(zone)(-1, {source, enabled: true});
+        setClickSource(null);
+    }, [setItem]);
+
     // chip 起始拖拽
     const onPaletteDragStart = (source: DisplaySource) => () => {
         dragSource.current = source;
     };
 
-    // 件入：scope 决定容器，zone 决定锚点；日格中心格保留给日期数字，不放内容
+    // 拖放落点
     const makeZoneDrop = (scope: DisplayScope) => (zone: string) => (e: React.DragEvent) => {
         e.preventDefault();
-        if (scope === 'day' && zone === 'c') return;
         const src = dragSource.current;
         dragSource.current = null;
-        if (!src) return;
-        if (!scopeSources(scope).includes(src)) return;
-        setItem(scope)(zone)(-1, {source: src, enabled: true});
+        place(scope, zone, src);
+    };
+
+    // 点击式放置落点（仅触屏启用；桌面保留拖拽）
+    const makeZoneClick = (scope: DisplayScope) => (zone: string) => () => {
+        if (!isTouch) return;
+        place(scope, zone, clickSource);
+    };
+
+    // 点选/取消点选信息 chip
+    const toggleClickSource = (source: DisplaySource) => () => {
+        if (!isTouch) return;
+        setClickSource(prev => (prev === source ? null : source));
     };
 
     // 移除某锚点里 index 位置的显示项
@@ -137,6 +158,7 @@ function AlmanacManager({
             <div className="dc-am-tip">
                 从「信息池」把信息 chip 拖到对应位置即可显示；已放置的 chip 点 <b>×</b> 移除，点 <b>−/+</b> 调节字号。
                 日格中心格固定为日期数字，不可放内容。
+                {isTouch && <span>触屏设备：先点选信息 chip，再点目标位置放置。</span>}
             </div>
 
             {/* 页签 */}
@@ -156,8 +178,11 @@ function AlmanacManager({
                     <div className="dc-am-panel-title">信息池</div>
                     <div className="dc-am-pool-chips">
                         {scopeSources(tab).map(src => (
-                            <span key={src} className="dc-am-chip" draggable
+                            <span key={src}
+                                  className={`dc-am-chip ${clickSource === src ? 'dc-am-chip-selected' : ''}`}
+                                  draggable
                                   onDragStart={onPaletteDragStart(src)}
+                                  onClick={toggleClickSource(src)}
                                   title="拖到右侧对应位置">{sourceName(src)}</span>
                         ))}
                     </div>
@@ -167,11 +192,13 @@ function AlmanacManager({
                     {tab === 'day' ? (
                         <DayPreview layout={layout}
                                     makeZoneDrop={makeZoneDrop('day')}
+                                    onZoneClick={makeZoneClick('day')}
                                     remove={remove('day')}
                                     setItemFont={setItemFont('day')}/>
                     ) : (
                         <HeaderPreview scope={tab} layout={layout}
                                        makeZoneDrop={makeZoneDrop(tab)}
+                                       onZoneClick={makeZoneClick(tab)}
                                        remove={remove(tab)}
                                        setItemFont={setItemFont(tab)}/>
                     )}
@@ -195,11 +222,13 @@ function AlmanacManager({
 function DayPreview({
                         layout,
                         makeZoneDrop,
+                        onZoneClick,
                         remove,
                         setItemFont,
                     }: {
     layout: DisplayLayout;
     makeZoneDrop: (zone: string) => (e: React.DragEvent) => void;
+    onZoneClick: (zone: string) => () => void;
     remove: (zone: string) => (index: number) => () => void;
     setItemFont: (zone: string) => (index: number) => (delta: number) => () => void;
 }) {
@@ -221,7 +250,8 @@ function DayPreview({
                     return (
                         <div key={zone} className={`dc-zone-slot dc-zone-slot-${zone}`}
                              onDragOver={e => e.preventDefault()}
-                             onDrop={makeZoneDrop(zone)}>
+                             onDrop={makeZoneDrop(zone)}
+                             onClick={onZoneClick(zone)}>
                             <span className="dc-zone-tag">{DAY_ZONE_NAMES[zone]}</span>
                             {items.map((it, i) => (
                                 <span key={i} className="dc-zone-chip-view">
@@ -255,12 +285,14 @@ function HeaderPreview({
                            scope,
                            layout,
                            makeZoneDrop,
+                           onZoneClick,
                            remove,
                            setItemFont,
                        }: {
     scope: DisplayScope;
     layout: DisplayLayout;
     makeZoneDrop: (zone: string) => (e: React.DragEvent) => void;
+    onZoneClick: (zone: string) => () => void;
     remove: (zone: string) => (index: number) => () => void;
     setItemFont: (zone: string) => (index: number) => (delta: number) => () => void;
 }) {
@@ -269,7 +301,8 @@ function HeaderPreview({
 
     const renderSide = (zone: 'before' | 'after', label: string) => (
         <div className="dc-h-side" onDragOver={e => e.preventDefault()}
-             onDrop={makeZoneDrop(zone)}>
+             onDrop={makeZoneDrop(zone)}
+             onClick={onZoneClick(zone)}>
             <span className="dc-zone-tag">{label}</span>
             {header[zone].map((it, i) => (
                 <span key={i} className="dc-zone-chip-view">
