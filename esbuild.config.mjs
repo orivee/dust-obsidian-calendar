@@ -16,68 +16,46 @@ if you want to view the source, please visit the github repository of this plugi
 
 const args = process.argv.slice(2);
 const prod = args.includes("production");
-const isCli = args.includes("cli");
 
-if (isCli) {
-    // CLI：从插件共享纯层源码打包的确定性引擎（node 平台，无 obsidian 依赖）
-    const result = await esbuild.build({
-        bundle: true,
-        entryPoints: ["src/cli/index.ts"],
-        outfile: "dist/cli.js",
-        format: "cjs",
-        target: "node16",
-        platform: "node",
-        banner: {
-            js: banner,
-        },
-        logLevel: "info",
-        minify: prod,
-        sourcemap: prod ? false : "inline",
-        treeShaking: true,
-    });
-    console.log(result)
-}
-else {
-    const result = await esbuild.build({
-        bundle: true,
-        entryPoints: ["src/main.ts"],
-        outdir: "dist",
-        jsx: "automatic",
-        format: "cjs",
-        target: "es2018",
-        external: [
-            "obsidian",
-            "electron",
-            "@codemirror/autocomplete",
-            "@codemirror/collab",
-            "@codemirror/commands",
-            "@codemirror/language",
-            "@codemirror/lint",
-            "@codemirror/search",
-            "@codemirror/state",
-            "@codemirror/view",
-            "@lezer/common",
-            "@lezer/highlight",
-            "@lezer/lr",
-            ...builtins],
-        banner: {
-            js: banner,
-        },
-        logLevel: "info",
-        minify: prod,
-        sourcemap: prod ? false : "inline",
-        treeShaking: true,
-        plugins: [
-            copyPlugin({
-                src: "src/css/styles.css",
-                dest: "dist/styles.css"
-            }),
-            copyPlugin({
-                src: "manifest.json",
-                dest: "dist/manifest.json"
-            }),
-        ]
-    });
+const result = await esbuild.build({
+    bundle: true,
+    entryPoints: ["src/main.ts"],
+    outdir: "dist",
+    jsx: "automatic",
+    format: "cjs",
+    target: "es2018",
+    external: [
+        "obsidian",
+        "electron",
+        "@codemirror/autocomplete",
+        "@codemirror/collab",
+        "@codemirror/commands",
+        "@codemirror/language",
+        "@codemirror/lint",
+        "@codemirror/search",
+        "@codemirror/state",
+        "@codemirror/view",
+        "@lezer/common",
+        "@lezer/highlight",
+        "@lezer/lr",
+        ...builtins],
+    banner: {
+        js: banner,
+    },
+    logLevel: "info",
+    minify: prod,
+    sourcemap: prod ? false : "inline",
+    treeShaking: true,
+    plugins: [
+        copyPlugin({
+            src: "src/css/styles.css",
+            dest: "dist/styles.css"
+        }),
+        copyPlugin({
+            src: "manifest.json",
+            dest: "dist/manifest.json"
+        }),
+    ]
+});
 
-    console.log(result)
-}
+console.log(result);
