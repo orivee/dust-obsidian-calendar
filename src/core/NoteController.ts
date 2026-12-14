@@ -292,23 +292,26 @@ export default class NoteController {
 
     private async openNoteTabView(tFile: TFile): Promise<void> {
         const workspace = this.plugin.app.workspace;
-        // 寻找已打开的标签页
+        // 寻找已打开的标签页（兼容 Obsidian 延迟加载的 DeferredView）
         let targetLeaf: WorkspaceLeaf | null = null;
-        workspace.iterateRootLeaves(leaf => {
-            if (leaf.getViewState().type === "markdown" && leaf.getDisplayText() === tFile.basename) {
-                let view = leaf.view as MarkdownView;
-                if (view.file !== null && view.file.path === tFile.path && targetLeaf === null) {
-                    targetLeaf = leaf;
-                }
+        for (const leaf of workspace.getLeavesOfType("markdown")) {
+            const viewFile = (leaf.view as MarkdownView | undefined)?.file;
+            const stateFile = leaf.getViewState()?.state?.file;
+            if (viewFile?.path === tFile.path || stateFile === tFile.path) {
+                targetLeaf = leaf;
+                break;
             }
-        });
+        }
 
         if (targetLeaf === null) {
             // 使用标准 API 获取新标签页，由 Obsidian 自动创建视图
             targetLeaf = workspace.getLeaf("tab");
+            // 等待文件在编辑器中加载完成，确保编辑器就绪后再插入模板
+            await targetLeaf.openFile(tFile);
+        } else if ((targetLeaf.view as MarkdownView | undefined)?.file?.path !== tFile.path) {
+            // 若命中延迟加载视图，确保文件加载完成
+            await targetLeaf.openFile(tFile);
         }
-        // 等待文件在编辑器中加载完成，确保编辑器就绪后再插入模板
-        await targetLeaf.openFile(tFile);
         workspace.revealLeaf(targetLeaf);
         // 移动焦点到笔记编辑区域
         workspace.setActiveLeaf(targetLeaf, {focus: true});

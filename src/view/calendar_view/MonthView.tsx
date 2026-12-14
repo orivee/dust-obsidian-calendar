@@ -235,7 +235,7 @@ function DayItem({
                 style={isTint ? tintStyle : undefined}
                 title={txTitle}
                 onClick={onClickCallback}
-                onDoubleClick={() => plugin.noteController.openNoteBySelectedItem(selectedItem)}>
+                onDoubleClick={() => plugin.noteController.openNoteBySelectedItem(newSelectItem)}>
         <DayItemZones targetDay={targetDay} dayListOfMonthView={dayListOfMonthView} isSelected={isSelected}
                       weather={weatherInfo} which="top"/>
         <DayItemBody targetDay={targetDay} dayListOfMonthView={dayListOfMonthView} isSelected={isSelected}
