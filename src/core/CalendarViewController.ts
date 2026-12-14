@@ -11,13 +11,11 @@ import {DisplayLayout, DisplayScope, DayLayout, HeaderLayout, DisplaySource} fro
 export class CalendarViewController {
 
     public readonly plugin: DustCalendarPlugin;
-    private requestCounter: number;                             // 请求刷新的次数
-    private lastRequestTime: number;                            // 上次请求时间
+    private flushTimer: ReturnType<typeof setTimeout> | null;
 
     constructor(plugin: DustCalendarPlugin) {
         this.plugin = plugin;
-        this.requestCounter = 0;
-        this.lastRequestTime = 0;
+        this.flushTimer = null;
     }
 
     // ─── 日历显示布局访问 ───
@@ -67,34 +65,34 @@ export class CalendarViewController {
     public forceFlush(): void {
         const {workspace} = this.plugin.app;
 
-        // 检查该类型的视图是否存在，如果不存在，则创建
-        let leaf: WorkspaceLeaf | null = null;
         const leaves = workspace.getLeavesOfType(VIEW_TYPE_CALENDAR);
         if (leaves.length > 0) {
-            leaf = leaves[0];
-            (leaf.view as CalendarView).flush();
+            const view = leaves[0].view;
+            if (view instanceof CalendarView) {
+                view.flush();
+            }
         }
     }
 
     /**
      * 请求刷新
-     * 如果某个地方调用了请求刷新函数，就表示它需要刷新日历界面，但处于性能考虑，并不需要立即刷新
-     * 默认情况下，该函数会在调用1秒之后刷新界面，在此期间，如果该函数再次被调用，那么刷新时间会继续向后顺延1秒
+     * 默认情况下，该函数会在调用 1 秒之后刷新界面，在此期间如果再次被调用，则重置防抖计时器
      */
     public requestFlush(): void {
-        this.requestCounter = this.requestCounter + 1;
-        this.lastRequestTime = performance.now();
-        setTimeout(() => {
-            if (this.requestCounter <= 0) {
-                return;
-            }
-            const now = performance.now();
-            if (now - this.lastRequestTime < 990) {
-                return;
-            }
-            this.requestCounter = 0;
+        if (this.flushTimer !== null) {
+            clearTimeout(this.flushTimer);
+        }
+        this.flushTimer = setTimeout(() => {
+            this.flushTimer = null;
             this.forceFlush();
         }, 1000);
+    }
+
+    public dispose(): void {
+        if (this.flushTimer !== null) {
+            clearTimeout(this.flushTimer);
+            this.flushTimer = null;
+        }
     }
 
 }

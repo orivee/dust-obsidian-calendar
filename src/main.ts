@@ -105,6 +105,7 @@ export default class DustCalendarPlugin extends Plugin {
 
     // 关闭插件的时候执行释放资源的操作
     onunload() {
+        this.calendarViewController.dispose();
         this.database.saveSetting();
         this.app.workspace.getLeavesOfType(VIEW_TYPE_CALENDAR).forEach((leaf) => leaf.detach());
     }
@@ -120,6 +121,9 @@ export default class DustCalendarPlugin extends Plugin {
         }
         else {
             leaf = workspace.getRightLeaf(false);
+            if (!leaf) {
+                return;
+            }
             await leaf.setViewState({type: VIEW_TYPE_CALENDAR, active: true});
         }
 

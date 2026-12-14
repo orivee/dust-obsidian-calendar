@@ -1,5 +1,5 @@
 import {PluginSettingTab, Setting} from "obsidian";
-import {createRoot} from "react-dom/client";
+import {createRoot, Root} from "react-dom/client";
 import {FontSizeChangeMode} from "../../base/enum";
 import DustCalendarPlugin from "../../main";
 import ImmutableFontSizeSlider from "./ImmutableFontSizeSlider";
@@ -17,6 +17,7 @@ import ApiManagementModal from "./ApiManagementModal";
 export default class MainSettingTab extends PluginSettingTab {
 
     private plugin: DustCalendarPlugin;
+    private reactRoots: Root[] = [];
 
     constructor(plugin: DustCalendarPlugin) {
         super(plugin.app, plugin);
@@ -25,6 +26,7 @@ export default class MainSettingTab extends PluginSettingTab {
 
     display(): any {
         const {containerEl} = this;
+        this.clearReactRoots();
         containerEl.empty();
 
         // 现有设置项（已删除「是否显示农历信息」和「是否显示调休信息」两个总开关）
@@ -58,41 +60,41 @@ export default class MainSettingTab extends PluginSettingTab {
     }
 
     async hide(): Promise<any> {
+        this.clearReactRoots();
         await this.plugin.database.saveSetting();
         this.plugin.calendarViewController.forceFlush();
         return super.hide();
     }
 
+    private clearReactRoots(): void {
+        for (const root of this.reactRoots) {
+            root.unmount();
+        }
+        this.reactRoots = [];
+    }
+
+    private renderReactSetting(element: React.ReactElement): void {
+        const settingComponent = new Setting(this.containerEl);
+        const root = createRoot(settingComponent.settingEl);
+        this.reactRoots.push(root);
+        root.render(element);
+    }
+
     // ─── 现有设置项 ───
 
     private displayFontSizeChangeModeSelect(): void {
-        const {containerEl} = this;
-        let settingComponent = new Setting(containerEl);
-        const root = createRoot(settingComponent.settingEl);
-        root.render(
-            <FontSizeChangeModeSelect plugin={this.plugin}/>
-        );
+        this.renderReactSetting(<FontSizeChangeModeSelect plugin={this.plugin}/>);
     }
 
     private displayImmutableFontSizeSlider(): void {
         if (this.plugin.database.setting.fontSizeChangeMode !== FontSizeChangeMode.IMMUTABLE) {
             return;
         }
-        const {containerEl} = this;
-        let settingComponent = new Setting(containerEl);
-        const root = createRoot(settingComponent.settingEl);
-        root.render(
-            <ImmutableFontSizeSlider plugin={this.plugin}/>
-        );
+        this.renderReactSetting(<ImmutableFontSizeSlider plugin={this.plugin}/>);
     }
 
     private displayQuarterNameModeSelect(): void {
-        const {containerEl} = this;
-        let settingComponent = new Setting(containerEl);
-        const root = createRoot(settingComponent.settingEl);
-        root.render(
-            <QuarterNameModeSelect plugin={this.plugin}/>
-        );
+        this.renderReactSetting(<QuarterNameModeSelect plugin={this.plugin}/>);
     }
 
     private displayShowWordCountToggle(): void {
@@ -112,33 +114,18 @@ export default class MainSettingTab extends PluginSettingTab {
         if (!this.plugin.noteStatisticController.getShowWordCount()) {
             return;
         }
-        const {containerEl} = this;
-        let settingComponent = new Setting(containerEl);
-        const root = createRoot(settingComponent.settingEl);
-        root.render(
-            <WordsPerDotInput plugin={this.plugin}/>
-        );
+        this.renderReactSetting(<WordsPerDotInput plugin={this.plugin}/>);
     }
 
     private displayDotUpperLimitSelect(): void {
         if (!this.plugin.noteStatisticController.getShowWordCount()) {
             return;
         }
-        const {containerEl} = this;
-        let settingComponent = new Setting(containerEl);
-        const root = createRoot(settingComponent.settingEl);
-        root.render(
-            <DotUpperLimitSelect plugin={this.plugin}/>
-        );
+        this.renderReactSetting(<DotUpperLimitSelect plugin={this.plugin}/>);
     }
 
     private displayTodoAnnotationModeSelect(): void {
-        const {containerEl} = this;
-        let settingComponent = new Setting(containerEl);
-        const root = createRoot(settingComponent.settingEl);
-        root.render(
-            <TodoAnnotationModeSelect plugin={this.plugin}/>
-        );
+        this.renderReactSetting(<TodoAnnotationModeSelect plugin={this.plugin}/>);
     }
 
     private displayShouldConfirmBeforeCreatingNoteToggle(): void {
@@ -154,12 +141,7 @@ export default class MainSettingTab extends PluginSettingTab {
     }
 
     private displayTemplatePluginSelect(): void {
-        const {containerEl} = this;
-        let settingComponent = new Setting(containerEl);
-        const root = createRoot(settingComponent.settingEl);
-        root.render(
-            <TemplatePluginSelect plugin={this.plugin}/>
-        );
+        this.renderReactSetting(<TemplatePluginSelect plugin={this.plugin}/>);
     }
 
     // ─── 周期笔记分组 ───
