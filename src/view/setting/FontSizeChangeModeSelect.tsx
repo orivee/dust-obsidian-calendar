@@ -2,7 +2,7 @@ import React, {ChangeEvent, useState} from "react";
 import DustCalendarPlugin from "../../main";
 
 
-export default function FontSizeChangeModeSelect({plugin}: { plugin: DustCalendarPlugin }) {
+export default function FontSizeChangeModeSelect({plugin, onChange}: { plugin: DustCalendarPlugin; onChange?: () => void }) {
 
     const [fontSizeChangeMode, setFontSizeChangeMode] = useState(plugin.viewController.getFontSizeChangeMode());
 
@@ -10,7 +10,11 @@ export default function FontSizeChangeModeSelect({plugin}: { plugin: DustCalenda
         const ret = parseInt(e.target.value);
         setFontSizeChangeMode(ret);
         plugin.viewController.setFontSizeChangeMode(ret);
-        plugin.mainSettingTab.display();
+        if (onChange) {
+            onChange();
+        } else {
+            plugin.mainSettingTab.display();
+        }
     };
 
     return <>

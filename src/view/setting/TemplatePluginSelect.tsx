@@ -3,7 +3,7 @@ import DustCalendarPlugin from "../../main";
 import {TemplatePlugin} from "../../base/enum";
 
 
-export default function TemplatePluginSelect({plugin}: { plugin: DustCalendarPlugin }) {
+export default function TemplatePluginSelect({plugin, onChange}: { plugin: DustCalendarPlugin; onChange?: () => void }) {
 
     const [templatePlugin, setTemplatePlugin] = useState(plugin.database.setting.templatePlugin);
 
@@ -11,7 +11,11 @@ export default function TemplatePluginSelect({plugin}: { plugin: DustCalendarPlu
         const ret = parseInt(e.target.value);
         setTemplatePlugin(ret);
         plugin.templateController.updateTemplatePlugin(ret);
-        plugin.mainSettingTab.display();
+        if (onChange) {
+            onChange();
+        } else {
+            plugin.mainSettingTab.display();
+        }
     };
 
     // 如果选择了模板插件，需要检查其是否启用
