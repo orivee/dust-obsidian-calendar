@@ -16,10 +16,10 @@ export default class NoteStatisticController {
         this.plugin = plugin;
         this.noteStatisticRegistry = new Map();
 
-        // 关联文件修改也删除事件，保证界面信息及时更新
-        this.plugin.app.vault.on("modify", (file) => this.onFileModify(file));
-        this.plugin.app.vault.on("rename", (file, oldPath) => this.onFileRename(file, oldPath));
-        this.plugin.app.vault.on("delete", (file) => this.onFileDelete(file));
+        // 关联文件修改、重命名与删除事件，使用 registerEvent 确保插件卸载时自动注销
+        this.plugin.registerEvent(this.plugin.app.vault.on("modify", (file) => this.onFileModify(file)));
+        this.plugin.registerEvent(this.plugin.app.vault.on("rename", (file, oldPath) => this.onFileRename(file, oldPath)));
+        this.plugin.registerEvent(this.plugin.app.vault.on("delete", (file) => this.onFileDelete(file)));
     }
 
     public getShowWordCount(): boolean {
@@ -28,6 +28,7 @@ export default class NoteStatisticController {
 
     public setShowWordCount(showWordCount: boolean): void {
         this.plugin.database.setting.showWordCount = showWordCount;
+        this.noteStatisticRegistry.clear();
     }
 
     public getWordsPerDot(): number {
@@ -36,6 +37,7 @@ export default class NoteStatisticController {
 
     public setWordsPerDot(wordsPerDot: number): void {
         this.plugin.database.setting.wordsPerDot = wordsPerDot;
+        this.noteStatisticRegistry.clear();
     }
 
     public getDotUpperLimit(): number {
@@ -44,6 +46,7 @@ export default class NoteStatisticController {
 
     public setDotUpperLimit(dotUpperLimit: number): void {
         this.plugin.database.setting.dotUpperLimit = dotUpperLimit;
+        this.noteStatisticRegistry.clear();
     }
 
     public getTodoAnnotationMode(): TodoAnnotationMode {
@@ -52,6 +55,7 @@ export default class NoteStatisticController {
 
     public setTodoAnnotationMode(todoAnnotationMode: TodoAnnotationMode): void {
         this.plugin.database.setting.todoAnnotationMode = todoAnnotationMode;
+        this.noteStatisticRegistry.clear();
     }
 
     public getNoteStatic(date: DateTime, noteType: NoteType): NoteStatistic {
@@ -66,10 +70,18 @@ export default class NoteStatisticController {
         return noteStatistic;
     }
 
-    // 添加一个文件信息统计任务，由界面触发
+    // 添加一个文件信息统计任务，由界面触发（已缓存或文件不存在时跳过，避免重复读取）
     public addTaskByDateAndNoteType(date: DateTime, noteType: NoteType): void {
+        const filename = this.plugin.noteController.getNoteFilename(date, noteType);
+        if (filename === null || this.noteStatisticRegistry.has(filename)) {
+            return;
+        }
+        const file = this.plugin.app.vault.getAbstractFileByPath(filename);
+        if (!(file instanceof TFile)) {
+            return;
+        }
         setTimeout(async () => {
-            await this.executeStaticByDateAndNoteType(date, noteType);
+            await this.executeStaticByFile(file);
         }, 0);
     }
 
@@ -108,31 +120,38 @@ export default class NoteStatisticController {
         const newNoteStatistic = new NoteStatistic();
 
         const filename = file.path;
-        const {vault} = this.plugin.app;
-        const content = await vault.cachedRead(file as TFile);
         const {wordsPerDot, dotUpperLimit, todoAnnotationMode} = this.plugin.database.setting;
         const showWordCount = this.getShowWordCount();
 
-        // 统计字数
-        if (showWordCount) {
-            const totalWords = NoteStatisticController.countWords(content);
-            newNoteStatistic.totalWords = totalWords;
-            newNoteStatistic.totalDots = Math.ceil((totalWords + 1) / wordsPerDot);
-            if (newNoteStatistic.totalDots >= dotUpperLimit) {
-                newNoteStatistic.totalDots = dotUpperLimit;
-            }
-        } else {
+        if (!showWordCount && todoAnnotationMode === TodoAnnotationMode.NONE) {
             newNoteStatistic.totalWords = 0;
             newNoteStatistic.totalDots = 0;
-        }
-
-        // 统计待办
-        if (todoAnnotationMode === TodoAnnotationMode.NONE) {
             newNoteStatistic.hasUnfinishedTasks = false;
-        }
-        else {
-            const totalTodos = NoteStatisticController.countTodos(content);
-            newNoteStatistic.hasUnfinishedTasks = totalTodos !== 0;
+        } else {
+            const {vault} = this.plugin.app;
+            const content = await vault.cachedRead(file as TFile);
+
+            // 统计字数
+            if (showWordCount) {
+                const totalWords = NoteStatisticController.countWords(content);
+                newNoteStatistic.totalWords = totalWords;
+                newNoteStatistic.totalDots = Math.ceil((totalWords + 1) / wordsPerDot);
+                if (newNoteStatistic.totalDots >= dotUpperLimit) {
+                    newNoteStatistic.totalDots = dotUpperLimit;
+                }
+            } else {
+                newNoteStatistic.totalWords = 0;
+                newNoteStatistic.totalDots = 0;
+            }
+
+            // 统计待办
+            if (todoAnnotationMode === TodoAnnotationMode.NONE) {
+                newNoteStatistic.hasUnfinishedTasks = false;
+            }
+            else {
+                const totalTodos = NoteStatisticController.countTodos(content);
+                newNoteStatistic.hasUnfinishedTasks = totalTodos !== 0;
+            }
         }
 
         // 更新统计信息
