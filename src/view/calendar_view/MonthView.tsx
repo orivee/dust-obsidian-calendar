@@ -1,7 +1,6 @@
 import {MouseEvent, useContext, useEffect, useState} from "react";
 import {DateTime} from "luxon";
-import {useAppDispatch, useAppSelector} from "../redux/hooks";
-import {selectSelectedItem, updateSelectedItem} from "../redux/selectedItemSlice";
+import {updateSelectedItem, useCalendarDispatch, useCalendarState} from "../calendarState";
 import SelectedItem from "../../entity/SelectedItem";
 import {AlmanacData, DayItemFooterEntity} from "../../entity/DayItemFooterEntity";
 import DayListOfMonthView from "../../entity/DayListOfMonthView";
@@ -190,8 +189,8 @@ function DayItem({
     holidayInfo: HolidayInfo | null;
     weatherInfo: WeatherInfo | null;
 }) {
-    const dispatch = useAppDispatch();
-    const selectedItem = useAppSelector(selectSelectedItem);
+    const dispatch = useCalendarDispatch();
+    const {selectedItem} = useCalendarState();
     const plugin = useContext(PluginContext)!;
 
     const newSelectItem = new SelectedItem();
@@ -252,8 +251,8 @@ function DayItem({
 }
 
 function WeekIndexItem({targetDay}: { targetDay: DateTime }) {
-    let dispatch = useAppDispatch();
-    let selectedItem = useAppSelector(selectSelectedItem);
+    let dispatch = useCalendarDispatch();
+    let {selectedItem} = useCalendarState();
     const plugin = useContext(PluginContext)!;
 
     let newSelectItem = new SelectedItem();

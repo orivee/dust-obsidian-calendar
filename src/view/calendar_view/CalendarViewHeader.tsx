@@ -1,7 +1,10 @@
 import {useContext, useState} from 'react';
-import {useAppDispatch, useAppSelector} from "../redux/hooks";
-import {selectSelectedItem, updateSelectedItem} from "../redux/selectedItemSlice";
-import {selectCalendarViewType, updateCalendarViewType} from "../redux/calendarViewType";
+import {
+    updateCalendarViewType,
+    updateSelectedItem,
+    useCalendarDispatch,
+    useCalendarState
+} from "../calendarState";
 import {DateTime} from "luxon";
 import {ChevronLeft, ChevronRight} from 'lucide-react';
 import SelectedItem from "../../entity/SelectedItem";
@@ -60,8 +63,8 @@ function YearItem() {
 
     const arrowsAlwaysVisible = useArrowsVisible();
     const [hidden, setHidden] = useState(true);
-    const dispatch = useAppDispatch();
-    const selectedItem = useAppSelector(selectSelectedItem);
+    const dispatch = useCalendarDispatch();
+    const {selectedItem} = useCalendarState();
     const selectedDate = selectedItem.date;
     const plugin = useContext(PluginContext)!;
 
@@ -101,8 +104,8 @@ function MonthItem() {
 
     const arrowsAlwaysVisible = useArrowsVisible();
     const [hidden, setHidden] = useState(true);
-    const dispatch = useAppDispatch();
-    const selectedItem = useAppSelector(selectSelectedItem);
+    const dispatch = useCalendarDispatch();
+    const {selectedItem} = useCalendarState();
     const selectedDate = selectedItem.date;
     const plugin = useContext(PluginContext)!;
 
@@ -142,8 +145,8 @@ function QuarterItem() {
 
     const arrowsAlwaysVisible = useArrowsVisible();
     const [hidden, setHidden] = useState(true);
-    const dispatch = useAppDispatch();
-    const selectedItem = useAppSelector(selectSelectedItem);
+    const dispatch = useCalendarDispatch();
+    const {selectedItem} = useCalendarState();
     const selectedDate = selectedItem.date;
     const plugin = useContext(PluginContext)!;
 
@@ -184,8 +187,8 @@ function QuarterItem() {
 
 function TodayItem() {
 
-    const dispatch = useAppDispatch();
-    const selectedItem = useAppSelector(selectSelectedItem);
+    const dispatch = useCalendarDispatch();
+    const {selectedItem} = useCalendarState();
     const selectedType = selectedItem.type;
     const selectedDate = selectedItem.date;
 
@@ -225,9 +228,8 @@ function TodayItem() {
 
 function ViewSelector() {
 
-    const dispatch = useAppDispatch();
-    const calendarViewType = useAppSelector(selectCalendarViewType);
-    const selectedItem = useAppSelector(selectSelectedItem);
+    const dispatch = useCalendarDispatch();
+    const {calendarViewType, selectedItem} = useCalendarState();
 
     const clickMonthCallback = () => {
         dispatch(updateCalendarViewType(CalendarViewType.YEAR));

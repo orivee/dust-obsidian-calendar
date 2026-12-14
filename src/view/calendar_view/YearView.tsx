@@ -1,6 +1,5 @@
 import {useContext} from "react";
-import {useAppDispatch, useAppSelector} from "../redux/hooks";
-import {selectSelectedItem, updateSelectedItem} from "../redux/selectedItemSlice";
+import {updateSelectedItem, useCalendarDispatch, useCalendarState} from "../calendarState";
 import {PluginContext} from "../context";
 import {NoteType, SelectedItemType} from "../../base/enum";
 import {DateTime} from "luxon";
@@ -10,8 +9,8 @@ import StatisticLabel from "./StatisticLabel";
 
 function MonthItem({showYear, showMonth}: { showYear: number, showMonth: number }) {
 
-    const dispatch = useAppDispatch();
-    const selectedItem = useAppSelector(selectSelectedItem);
+    const dispatch = useCalendarDispatch();
+    const {selectedItem} = useCalendarState();
     const plugin = useContext(PluginContext)!;
 
     // 每个月份都可能被选中，提前创建对象以便更新
@@ -34,8 +33,8 @@ function MonthItem({showYear, showMonth}: { showYear: number, showMonth: number 
 
 function QuarterItem({showYear, showQuarter}: { showYear: number, showQuarter: number }) {
 
-    const dispatch = useAppDispatch();
-    const selectedItem = useAppSelector(selectSelectedItem);
+    const dispatch = useCalendarDispatch();
+    const {selectedItem} = useCalendarState();
     const plugin = useContext(PluginContext)!;
 
     // 每个月份都可能被选中，提前创建对象以便更新

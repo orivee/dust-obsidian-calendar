@@ -1,18 +1,15 @@
 import {useContext, useEffect, useRef, useState} from "react";
 import DayListOfMonthView from "../../entity/DayListOfMonthView";
 import MonthView from "./MonthView";
-import {useAppSelector} from "../redux/hooks";
+import {useCalendarState} from "../calendarState";
 import CalendarViewHeader from "./CalendarViewHeader";
 import YearView from "./YearView";
-import {selectCalendarViewType} from "../redux/calendarViewType";
 import {CalendarViewType, FontSizeChangeMode} from "../../base/enum"
-import {selectSelectedItem} from "../redux/selectedItemSlice";
 import {PluginContext} from "../context";
 
 export default function CalendarViewImpl() {
-    const selectedItem = useAppSelector(selectSelectedItem);
+    const {selectedItem, calendarViewType} = useCalendarState();
     const selectedDate = selectedItem.date;
-    const calendarViewType = useAppSelector(selectCalendarViewType);
     const plugin = useContext(PluginContext)!;
 
     const widthRef = useRef(null);

@@ -1,8 +1,7 @@
 import {StrictMode} from "react";
 import {createRoot, Root} from "react-dom/client";
-import {Provider} from "react-redux";
 import {ItemView, WorkspaceLeaf} from "obsidian";
-import {store} from "./redux/store";
+import {CalendarStateProvider} from "./calendarState";
 import CalendarViewImpl from "./calendar_view/CalendarViewImpl";
 import DustCalendarPlugin from "../main";
 import {PluginContext} from "./context";
@@ -41,9 +40,9 @@ export class CalendarView extends ItemView {
             <StrictMode>
                 <PluginContext.Provider value={this.plugin}>
                     {/*<MainControllerContext.Provider value={this.mainController}>*/}
-                    <Provider store={store}>
+                    <CalendarStateProvider>
                         <CalendarViewImpl/>
-                    </Provider>
+                    </CalendarStateProvider>
                 </PluginContext.Provider>
                 {/*</MainControllerContext.Provider>*/}
             </StrictMode>,
@@ -58,9 +57,9 @@ export class CalendarView extends ItemView {
             <StrictMode>
                 <PluginContext.Provider value={this.plugin}>
                     {/*<MainControllerContext.Provider value={this.mainController}>*/}
-                    <Provider store={store}>
+                    <CalendarStateProvider>
                         <CalendarViewImpl/>
-                    </Provider>
+                    </CalendarStateProvider>
                 </PluginContext.Provider>
                 {/*</MainControllerContext.Provider>*/}
             </StrictMode>,
