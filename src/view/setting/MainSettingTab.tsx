@@ -31,6 +31,7 @@ export default class MainSettingTab extends PluginSettingTab {
         this.displayFontSizeChangeModeSelect();
         this.displayImmutableFontSizeSlider();
         this.displayQuarterNameModeSelect();
+        this.displayShowWordCountToggle();
         this.displayWordsPerDotInput();
         this.displayDotUpperLimitSelect();
         this.displayTodoAnnotationModeSelect();
@@ -94,7 +95,23 @@ export default class MainSettingTab extends PluginSettingTab {
         );
     }
 
+    private displayShowWordCountToggle(): void {
+        const {containerEl} = this;
+        let element = new Setting(containerEl);
+        element.setName("显示字数统计").setDesc("在日历界面中用圆点显示笔记字数统计；关闭后将隐藏字数圆点。");
+        element.addToggle(toggle => {
+            toggle.setValue(this.plugin.noteStatisticController.getShowWordCount());
+            toggle.onChange(async (value) => {
+                this.plugin.noteStatisticController.setShowWordCount(value);
+                this.display();
+            });
+        });
+    }
+
     private displayWordsPerDotInput(): void {
+        if (!this.plugin.noteStatisticController.getShowWordCount()) {
+            return;
+        }
         const {containerEl} = this;
         let settingComponent = new Setting(containerEl);
         const root = createRoot(settingComponent.settingEl);
@@ -104,6 +121,9 @@ export default class MainSettingTab extends PluginSettingTab {
     }
 
     private displayDotUpperLimitSelect(): void {
+        if (!this.plugin.noteStatisticController.getShowWordCount()) {
+            return;
+        }
         const {containerEl} = this;
         let settingComponent = new Setting(containerEl);
         const root = createRoot(settingComponent.settingEl);

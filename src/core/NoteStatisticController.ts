@@ -22,6 +22,14 @@ export default class NoteStatisticController {
         this.plugin.app.vault.on("delete", (file) => this.onFileDelete(file));
     }
 
+    public getShowWordCount(): boolean {
+        return this.plugin.database.setting.showWordCount ?? true;
+    }
+
+    public setShowWordCount(showWordCount: boolean): void {
+        this.plugin.database.setting.showWordCount = showWordCount;
+    }
+
     public getWordsPerDot(): number {
         return this.plugin.database.setting.wordsPerDot;
     }
@@ -103,13 +111,19 @@ export default class NoteStatisticController {
         const {vault} = this.plugin.app;
         const content = await vault.cachedRead(file as TFile);
         const {wordsPerDot, dotUpperLimit, todoAnnotationMode} = this.plugin.database.setting;
+        const showWordCount = this.getShowWordCount();
 
         // 统计字数
-        const totalWords = NoteStatisticController.countWords(content);
-        newNoteStatistic.totalWords = totalWords;
-        newNoteStatistic.totalDots = Math.ceil((totalWords + 1) / wordsPerDot);
-        if (newNoteStatistic.totalDots >= dotUpperLimit) {
-            newNoteStatistic.totalDots = dotUpperLimit;
+        if (showWordCount) {
+            const totalWords = NoteStatisticController.countWords(content);
+            newNoteStatistic.totalWords = totalWords;
+            newNoteStatistic.totalDots = Math.ceil((totalWords + 1) / wordsPerDot);
+            if (newNoteStatistic.totalDots >= dotUpperLimit) {
+                newNoteStatistic.totalDots = dotUpperLimit;
+            }
+        } else {
+            newNoteStatistic.totalWords = 0;
+            newNoteStatistic.totalDots = 0;
         }
 
         // 统计待办

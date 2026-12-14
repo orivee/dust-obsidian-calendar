@@ -18,6 +18,7 @@ export default class PluginSetting {
 
     quarterNameMode: QuarterNameMode;                       // 季度命名方式
 
+    showWordCount: boolean;                                 // 是否显示字数统计
     wordsPerDot: number;                                    // 多少字一个点
     dotUpperLimit: number;                                  // 最多几个点
     todoAnnotationMode: TodoAnnotationMode;                 // 待办呈现方式：不展示、颜色标注、圆孔标注
@@ -78,6 +79,7 @@ export default class PluginSetting {
 
         this.quarterNameMode = QuarterNameMode.NUMBER;
 
+        this.showWordCount = true;
         this.wordsPerDot = 200;
         this.dotUpperLimit = 3;
         this.todoAnnotationMode = TodoAnnotationMode.HOLE;

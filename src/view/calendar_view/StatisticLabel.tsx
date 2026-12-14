@@ -9,6 +9,7 @@ export default function StatisticLabel({date, noteType}: { date: DateTime, noteT
 
     const plugin = useContext(PluginContext)!;
 
+    const showWordCount = plugin.noteStatisticController.getShowWordCount();
     const {totalDots, hasUnfinishedTasks} = plugin.noteStatisticController.getNoteStatic(date, noteType);
     const todoAnnotationMode = plugin.noteStatisticController.getTodoAnnotationMode();
     let dotStyle = "statistic-label-dot";
@@ -23,7 +24,7 @@ export default function StatisticLabel({date, noteType}: { date: DateTime, noteT
 
     return <div className="statistic-label">
         {
-            totalDots !== null && totalDots !== 0
+            showWordCount && totalDots !== null && totalDots !== 0
                 ? range(0, totalDots).map((v) => {
                     return <svg className={dotStyle} viewBox="0 0 6 6" xmlns="http://www.w3.org/2000/svg" key={v}>
                         <circle cx="3" cy="3" r="2"/>
