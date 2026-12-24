@@ -1,143 +1,90 @@
-<h1 align="center">Dust Calendar</h1>
+# Dust Calendar
 
-<p align="center">
-    <img alt="Release version" src="https://img.shields.io/github/v/release/a-nano-dust/dust-obsidian-calendar?style=for-the-badge">
-    <img alt="Download count" src="https://img.shields.io/github/downloads/a-nano-dust/dust-obsidian-calendar/total?style=for-the-badge">
-</p>
-<p align="center">
-    <span>Dust Calendar 是一款更符合中国习惯的 Obsidian 插件，它提供了日历浏览以及与日历联动的周期性笔记功能。</span>
-</p>
+[![最新版本](https://img.shields.io/github/v/release/orivee/dust-obsidian-calendar)](https://github.com/orivee/dust-obsidian-calendar/releases/latest)
+[![下载次数](https://img.shields.io/github/downloads/orivee/dust-obsidian-calendar/total)](https://github.com/orivee/dust-obsidian-calendar/releases)
 
+Dust Calendar 是一款 Obsidian 日历插件。在侧边栏查看公历、农历和节气，双击日期打开日记，双击周数打开周记。日历上的圆点和圆孔可以标出笔记字数和未完成的待办。
 
-## 关于插件
+[下载最新版](https://github.com/orivee/dust-obsidian-calendar/releases/latest) · [更新日志](CHANGELOG.md) · [配置周期笔记](#配置周期笔记) · [自定义日历](#自定义日历)
 
-更符合中国习惯的日历插件，支持同时显示公历、农历、星期、节气、节假日、调休等信息，支持切换月视图和年视图，支持关联创建周期性笔记。周期性笔记包括：每日笔记、每周笔记、每月笔记、季度笔记、年度笔记。
+## 安装与升级
 
-## 关于本项目
+需要 Obsidian 1.5.12 或更高版本。要安装本仓库维护的版本，请使用下方的发布文件。
 
-本仓库是基于 [a-nano-dust/dust-obsidian-calendar](https://github.com/a-nano-dust/dust-obsidian-calendar)（原版 Dust Calendar，MIT License）的二次开发版本，由 **wanguliu** 维护。在保留原版全部功能的基础上，新增了可拖拽的信息布局、API 数据源接入、周期笔记设置等能力。感谢原作者的出色工作。
+1. 在 [最新发布页](https://github.com/orivee/dust-obsidian-calendar/releases/latest) 的 **Assets** 中下载 `main.js`、`manifest.json` 和 `styles.css`。无需下载源码压缩包。
+2. 在笔记库中创建 `.obsidian/plugins/dust-calendar/` 目录，将三个文件直接放进去。如果你自定义了 Obsidian 配置目录，请用它替换 `.obsidian`。
+3. 重新加载 Obsidian，在 **设置 → 第三方插件** 中启用 **Dust Calendar**。
+4. 如果侧边栏未显示日历，在命令面板运行 **Dust Calendar: 打开日历视图**。
 
-## 安装
+**升级已有安装**时，先停用插件，替换上述三个文件，再启用插件。保留目录里的 `data.json`，它包含你的设置和缓存。
 
-### 从 Obsidian 的社区插件来安装
+## 配置周期笔记
 
-1. 打开 `设置/第三方插件`；
-2. 关闭 `安全模式`；
-3. 点击 `浏览` 按钮来查看第三方插件市场；
-4. 输入搜索：**Dust Calendar**；
-5. 点击 `安装` 按钮；
-6. 一旦安装成功，先关闭当前社区插件窗口，然后在已安装插件列表下激活刚安装的插件；
+在 **设置 → Dust Calendar → 周期笔记 → 设置** 中，分别开启需要的笔记类型。首次安装时，五种周期笔记默认关闭。
 
-### 手动安装
+以日记为例，打开 **每日笔记 → 设置**，启用每日笔记，将「存储文件夹」填为 `日记`，将「文件命名规则」填为 `yyyy-MM-dd`。双击月历中的 2026 年 12 月 24 日，插件就会打开 `日记/2026-12-24.md`。文件尚不存在时，默认会先询问是否创建。
 
-1. 下载 [latest release](https://github.com/a-nano-dust/dust-obsidian-calendar/releases/latest)；
-2. 解压并提取 dust-obsidian-calendar 文件夹，然后放到你 Obsidian 库中的插件目录中 `<仓库根目录>/.obsidian/plugins/` （注意： `.obsidian` 文件夹可能被隐藏了，我们需要先将该文件夹展示出来）
-3. 打开 `设置/第三方插件`，启用该插件。
+| 笔记类型 | 在日历中双击 | 文件命名规则示例 | 以 2026 年 12 月 24 日为例 |
+| --- | --- | --- | --- |
+| 每日笔记 | 月视图中的日期 | `yyyy-MM-dd` | `2026-12-24.md` |
+| 每周笔记 | 月视图左侧的周数 | `kkkk-'W'WW` | `2026-W52.md` |
+| 每月笔记 | 顶部月份或年视图中的月份 | `yyyy-MM` | `2026-12.md` |
+| 季度笔记 | 顶部季度或年视图中的季度 | `yyyy-'Q'q` | `2026-Q4.md` |
+| 年度笔记 | 顶部年份 | `yyyy` | `2026.md` |
 
-## 日历视图
+- **文件路径**由存储文件夹和文件名组成。文件夹相对于笔记库根目录，留空时直接保存到根目录。文件名使用 [Luxon 日期格式](https://moment.github.io/luxon/#/formatting?id=table-of-tokens)，无需填写 `.md`。周记示例用 `kkkk` 搭配周数 `WW`，避免跨年时周数与年份不匹配。
+- **模板**可按周期单独设置。先启用 Obsidian 核心插件「模板」或 [Templater](https://github.com/SilentVoid13/Templater)，在 Dust Calendar 设置中选择对应插件，再为需要的周期开启「使用模板」并指定模板文件。
+- **快捷操作**可在命令面板搜索 `Dust Calendar: 打开/创建`，直接打开今天、本周、本月、本季度或本年度的笔记。
 
-鼠标移动到日历顶部的年份区域，年份区域左右会出现切换年份的箭头，点击即可切换年份。日历顶部的月份和季度区域操作方式同理。
+## 浏览日历
 
-点击日历顶部的 `今`，可能会出现以下几种情况：
+- 点击顶部的「月」或「年」切换月视图与年视图。将鼠标移到年份、季度或月份上，点击两侧箭头切换时间。触屏设备上箭头常显。
+- 点击「今」回到当前选中类型对应的时间。例如，选中周数时回到本周，选中日期时回到今天。
+- 单击选中日期、周数、月份或季度，双击打开对应的笔记。笔记已打开时，插件会切换到已有标签页。
 
-- 如果已经选中了月视图下的日期，日历视图会切换选中到当前日期；
-- 如果已经选中了月视图下的周序号，日历视图会切换选中当前周序号；
-- 如果已经选中了年视图下的月份，日历视图会切换选中当前月份；
-- 如果已经选中了年视图下的季度序号，日历视图会切换选中当前季度序号。
+### 字数与待办
 
-点击日历顶部的 `月` 或 `年`，可以从月视图切换到年视图，或从年视图切换到月视图。
+默认情况下，已有笔记显示一个实心圆点，每满 200 字再增加一个，最多显示 3 个。可以在插件设置中调整字数间隔和圆点上限，或关闭「显示字数统计」。
 
-### 字体大小
+「待办标注方式」可选不标注、颜色标注或圆孔标注。颜色标注会改变字数圆点的颜色。如果只想看哪些笔记还有待办，可以关闭字数统计，选择「圆孔标注」。
 
-如果觉得日历界面的字体大小不合适，我们可以通过插件设置进行调整。目前共提供了三种调整模式：
+## 自定义日历
 
-- 跟随 Obsidian：日历界面的字体大小与 Obsidian 字体大小联动。如果我们开启了快速调整字体大小选项，那么可通过 Ctrl 与鼠标滚轮（或使用触摸板手势）快速调整字体大小。
-- 跟随侧边栏：日历界面的字体大小与所在侧边栏的宽度联动。
-- 固定大小：需要手动设置日历界面的字体大小。
+打开 **设置 → Dust Calendar → 日历显示 → 管理**，从「信息池」拖动字段到目标位置。触屏设备上先点选字段，再点目标位置。用 `−` 和 `+` 调整字号，用 `×` 移除字段，预览后点击「保存」。
 
-### 季度命名方式
+| 显示区域 | 可放置的信息 |
+| --- | --- |
+| 日格子 | 农历日、日干支、星座、节气、节日、天气。中央固定显示公历日期 |
+| 月头 | 农历月 |
+| 季头 | 年干支 |
+| 年头 | 年干支、生肖 |
 
-我们可以在插件设置中调整季度命名方式，选择以 **数字** 命名或以 **春夏秋冬** 命名，这将影响日历头部季度区域和年视图中的季度名称。
+例如，把「节气」放在右上角，把「农历日」和「日干支」放在下方中间。遇到大雪、冬至等节气时，同一周的日期和周数仍会对齐。整周都没有顶部信息时，不会留出空行。
 
-## 周期性笔记
+从 [2.1.1](https://github.com/orivee/dust-obsidian-calendar/releases/tag/2.1.1) 起，选中日期后，农历、干支等文字与日期数字使用相同的主题文字颜色。按周对齐需要支持 CSS `subgrid` 的浏览器内核，旧版内核保留原有布局。
 
-首先，我们需要在插件设置中打开对应的选项。
+在插件设置首页还可以选择固定字号、跟随 Obsidian 或跟随侧边栏宽度调整字号，季度名称可选数字或春夏秋冬。
 
-然后，我们需要配置周期性笔记的模板路径（包含笔记所在文件夹和笔记文件名），模板控制字符与 [luxon](https://moment.github.io/luxon/#/formatting?id=table-of-tokens) 相同。
+### 调休与天气
 
-除此之外，Dust Calendar 支持与一些模板插件进行联动，在创建笔记的时候自动应用模板。为了使用这项功能，我们需要选择指定一款模板插件，并为需要使用模板功能的周期性笔记配置模板文件。目前，Dust Calendar 支持 Obsidian 核心插件中的模板和 [Templater](https://github.com/SilentVoid13/Templater) 。
+农历、干支、节气和节日由插件在本地计算。调休和天气需要外部数据源，默认关闭。在 **设置 → Dust Calendar** 中点击「API 管理」旁的「管理」，即可分别编辑、测试、保存并启用数据源。
 
-如下展示了一个可能的配置内容：
+- **调休**可以用「班／休」角标、半透明底色或右上角旗标显示。调休数据按年缓存。
+- **天气**可以选择 Open-Meteo 预设或自定义接口。使用预设时，请把接口地址中的 `latitude` 和 `longitude` 改为目标地点的纬度和经度。还需要在「日历显示」中把「天气」放入日格子。月历只显示今天、明天和后天的天气。
 
-配置完成后，按照如下方式进行操作即可创建笔记：
+> 接口密钥和请求头会随设置保存在插件目录的 `data.json` 中。分享配置或提交笔记库前，请先移除其中的凭据。
 
-- 创建每日笔记：在月视图下双击日期；
-- 创建每周笔记：在月视图下双击周序号；
-- 创建每月笔记：在年视图下双击月份，或双击日历顶部的月份；
-- 创建季度笔记：在年视图下双击季度序号，或双击日历顶部的季度；
-- 创建年度笔记：双击日历顶部的年份。
+## 从源码构建
 
-当然，我们也可以通过命令创建与当前日期匹配的周期性笔记。
-
-### 笔记信息统计
-
-Dust Calendar 会统计笔记中的字数和待办，并将这些信息以小圆点或小圆孔的方式标注在与笔记关联的日历组件上。在插件设置中，允许设置多少字标注一个点以及点数上限，还可以设置待办的标注方式。
-
-待办的标注方式有三种：
-
-- 不标注：日历界面中不显示待办信息；
-- 颜色标注：如果笔记中包含未完成的待办，用于标注笔记字数的小圆点会以一种特殊的颜色显示（默认是警告色）；
-- 圆孔标注：如果笔记中包含未完成的待办，就额外标注一个小圆孔。
-
-## 命令行工具（CLI）
-
-Dust Calendar 附带一个命令行工具，用于在 Obsidian 界面之外配置插件设置、清理缓存、预览周期笔记文件名。适合脚本化、批量操作与 AI 集成场景。
-
-### 构建
+安装 Node.js 和 npm 后，在仓库根目录运行以下命令。
 
 ```bash
-npm run build:cli     # 生成 dist/cli.js
+npm ci --replace-registry-host=always
+npm run build
 ```
 
-### 使用
+安装命令使用当前 npm 配置的仓库下载锁定版本的依赖。构建会先执行 TypeScript 类型检查，再将 `main.js`、`manifest.json` 和 `styles.css` 输出到 `dist/`。按上面的安装步骤复制这三个文件即可。
 
-```bash
-node dist/cli.js <命令> [参数] [选项]
-```
+## 项目来源与许可
 
-写盘命令（settings set / reset / cache clear）需要指定 `--vault <仓库根>`（含 `.obsidian` 的目录）或 `--data <data.json>`。所有命令支持 `--json` 输出结构化结果。
-
-| 命令 | 说明 |
-|------|------|
-| `settings list` | 列出全部设置项与当前值 |
-| `settings get <path>` | 读取单个设置项（支持点分路径，如 `tiaoxiuApi.workColor`） |
-| `settings set <path> <value>` | 写入设置项（value 为 JSON 时自动解析；枚举可传数字或中文标签） |
-| `settings reset [--key <path>]` | 重置单个设置项为默认值 |
-| `settings reset --all --yes` | 重置全部设置与缓存（破坏性，需 `--yes`） |
-| `cache clear` | 清空调休/天气缓存 |
-| `preview --type <t> --date <d>` | 预览周期笔记文件名（t: daily/weekly/monthly/quarterly/yearly） |
-
-### 示例
-
-```bash
-# 查看全部设置
-node dist/cli.js settings list --vault "E:\我的文档\第二大脑"
-
-# 读取/写入单个设置项
-node dist/cli.js settings get tiaoxiuApi.workColor --vault "..."
-node dist/cli.js settings set dailyNoteFolder "日记" --vault "..."
-node dist/cli.js settings set tiaoxiuApi.displayMode tint --vault "..."
-
-# 写入布局（JSON 自动归一化）
-node dist/cli.js settings set displayLayout.day.zones.bl '[{"source":"lunarDay","enabled":true}]' --vault "..."
-
-# 清缓存 / 预览文件名
-node dist/cli.js cache clear --vault "..."
-node dist/cli.js preview --type daily --date 2026-08-30 --vault "..."
-```
-
-> 注意：通过 CLI 修改设置后，需在 Obsidian 中重载插件（或重启）才会生效。
-
-## 联系和反馈
-
-如果你在使用该插件过程中，遇到各种问题、或有什么好的建议，欢迎在 [GitHub issues](https://github.com/wanguliux/dust-obsidian-calendar/issues) 中提出。
+本项目基于 [a-nano-dust/dust-obsidian-calendar](https://github.com/a-nano-dust/dust-obsidian-calendar) 继续开发，由 [orivee](https://github.com/orivee/dust-obsidian-calendar) 维护。感谢原作者和此前维护者 wanguliu 的贡献。项目采用 [MIT 许可证](LICENSE)。
