@@ -1,6 +1,6 @@
 {
 	"name": "dust-calendar",
-	"version": "2.1.0",
+	"version": "2.1.1",
 	"description": "a calendar plugin for obsidian",
 	"main": "main.js",
 	"scripts": {
