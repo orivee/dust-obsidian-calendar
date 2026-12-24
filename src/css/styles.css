@@ -133,18 +133,19 @@
     color: var(--text-accent);
 }
 
-.month-view-today-selected {
-}
-
 .month-view-other-month {
     opacity: 0.2;
+}
+
+/* 子网格的最小触控高度由整周保证，旧版布局则由日格保证。 */
+.month-view-header ~ .calendar-view-row, .month-view-day-item {
+    min-height: 26px;
 }
 
 /* 日格：整行横排布局——数字一行、信息按上/中/下三带横排。
    信息始终横向排列（不竖着堆叠把日历拉长）；某带无内容则整体收缩。 */
 .month-view-day-item {
     position: relative;
-    min-height: 26px;
     border-radius: 4px;
     display: flex;
     flex-direction: column;
@@ -215,7 +216,6 @@
     justify-content: flex-end;
 }
 .dc-band-mid { justify-content: flex-start; }
-.dc-band-bot { padding-bottom: 7px; }
 
 /* 带内的每个锚点：左/中/右 对齐 */
 .dc-day-zone {
@@ -238,13 +238,42 @@
     color: var(--text-error);
     font-weight: 600;
 }
+.month-view-today-selected .dc-zone-item {
+    color: var(--text-on-accent);
+}
 
-/* 日格内统计点固定在底部居中，避免被锚点信息遮挡 */
-.month-view-day-item .statistic-label {
-    position: absolute;
-    bottom: 1px;
-    left: 50%;
-    transform: translateX(-50%);
+/* 每周共享顶部、日期、中部、底部、统计点五行。间距随信息带一起收起。 */
+@supports (grid-template-rows: subgrid) {
+    .month-view-header ~ .calendar-view-row {
+        grid-template-rows: repeat(4, max-content) minmax(8px, 1fr);
+    }
+
+    .month-view-day-item, .month-view-week-index-item {
+        display: grid;
+        grid-row: 1 / -1;
+        grid-template-rows: subgrid;
+        grid-template-columns: minmax(0, 1fr);
+        align-self: stretch;
+        row-gap: 0;
+    }
+
+    .dc-band-top { grid-row: 1; margin-bottom: 1px; }
+    .dc-day-num, .month-view-week-index-item > :first-child { grid-row: 2; }
+    .dc-band-mid { grid-row: 3; margin-top: 1px; }
+    .dc-band-bot { grid-row: 4; }
+    .month-view-day-item .statistic-label,
+    .month-view-week-index-item .statistic-label { grid-row: 5; align-self: end; }
+}
+
+/* 旧版 WebView 保留原有的纵向布局和统计点定位。 */
+@supports not (grid-template-rows: subgrid) {
+    .dc-band-bot { padding-bottom: 7px; }
+    .month-view-day-item .statistic-label {
+        position: absolute;
+        bottom: 1px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
 }
 
 .statistic-label {
@@ -1440,7 +1469,7 @@
     }
 
     /* ── 日格：提高可点高度，信息允许换行 ── */
-    .month-view-day-item {
+    .month-view-header ~ .calendar-view-row, .month-view-day-item {
         min-height: 44px;
     }
     .dc-day-zone {
